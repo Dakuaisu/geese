@@ -173,7 +173,7 @@ code { font-family: var(--mono); font-size: .92em; }
 :root[data-layout='phone'] .tabs button { width: 21%; }
 
 /* Endings */
-.ending { position: relative; height: 100dvh; min-height: 560px; display: grid; grid-template-rows: minmax(0, 1fr) auto; overflow: hidden; background: var(--desk); }
+.ending { position: relative; height: 100dvh; min-height: 560px; display: grid; grid-template-rows: minmax(0, 1fr) auto; overflow: clip; background: var(--desk); }
 .ending-scene { position: relative; overflow: hidden; container-type: size; --dado-height: 24%; }
 :root[data-layout='phone'] .ending-scene { --dado-height: 24%; }
 .ending-sign { position: absolute; z-index: 5; left: 50%; top: calc(34 * var(--u)); max-width: min(92vw, 15em); padding: .4em .9em .5em; transform: translateX(-50%); background: var(--duck); border: calc(6 * var(--u)) solid var(--ink); border-radius: calc(12 * var(--u)); font: 900 min(calc(var(--text) * clamp(25px, 44 * var(--u), 66px)), 9.5vw) / 1.12 var(--sign); text-align: center; width: max-content; animation: pop-up .3s var(--overshoot); }

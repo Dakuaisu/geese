@@ -1,4 +1,5 @@
-.game { position: relative; height: 100dvh; min-height: 560px; display: grid; grid-template-rows: 43fr 57fr; overflow: hidden; }
+/* Clip, not hidden: hidden boxes can still be scrolled sideways by whatever gets focus. */
+.game { position: relative; height: 100dvh; min-height: 560px; display: grid; grid-template-rows: 43fr 57fr; overflow: clip; }
 :root[data-layout='mid'] .game { grid-template-rows: 38fr 62fr; }
 :root[data-layout='phone'] { --wall: calc(clamp(150px, 25dvh, 214px) / max(1, var(--text) * .86)); }
 :root[data-layout='phone'] .game { grid-template-rows: var(--wall) minmax(0, 1fr); min-height: 520px; }
@@ -15,9 +16,9 @@
 
 .to-front {
   position: absolute; z-index: 6; left: calc(56 * var(--u)); top: 0; height: 44px; display: flex; align-items: center; gap: 2px; padding-right: 12px;
-  font-size: calc(var(--text) * 15px); font-weight: 700; color: #17494d;
+  font-size: calc(var(--text) * clamp(14px, 15 * var(--u), 26px)); font-weight: 700; color: #17494d;
 }
-.to-front svg { width: 20px; height: 20px; }
+.to-front svg { width: 1.35em; height: 1.35em; min-width: 20px; }
 .to-front:hover span { text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 2px; }
 
 /* The clock */

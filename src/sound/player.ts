@@ -10,13 +10,21 @@ export function makeNoise(context: BaseAudioContext) {
   return buffer;
 }
 
-/** Browsers only allow sound after a tap or a key, so nothing exists until then. */
+/** The page was closed or reloaded before sound could start, so there's nobody left to tell. */
+function pageHasGone(error: unknown) {
+  if (!(error instanceof DOMException)) throw error;
+}
+
+let waking = false;
+/** Browsers only allow sound after a tap or a key, so nothing exists until then. Phones also put it to sleep now and then. */
 function wakeUp() {
   if (!audio) {
     const context = new AudioContext();
     audio = { context, noise: makeNoise(context) };
   }
-  if (audio.context.state === 'suspended') void audio.context.resume();
+  if (waking || audio.context.state === 'running') return;
+  waking = true;
+  void audio.context.resume().catch(pageHasGone).finally(() => { waking = false; });
 }
 export function listenForFirstTap() {
   addEventListener('pointerdown', wakeUp, { capture: true });

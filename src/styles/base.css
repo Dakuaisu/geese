@@ -58,7 +58,10 @@ svg { display: block; }
 
 /* A key to press, shown once somebody uses the keyboard. */
 .key { display: none; }
-:root[data-keys] .key { display: inline-grid; place-items: center; min-width: 1.6em; height: 1.6em; padding: 0 .35em; border-radius: 5px; background: var(--ink); color: #fff; font: 600 calc(var(--text) * 14px) / 1 var(--mono); }
+:root[data-keys] .key { display: inline-grid; place-items: center; min-width: 1.6em; height: 1.6em; padding: 0 .35em; border-radius: 5px; background: var(--ink); color: #fff; font: 600 calc(var(--text) * clamp(13px, 14 * var(--u), 24px)) / 1 var(--mono); }
+
+.toast { position: fixed; z-index: 20; left: 50%; bottom: 24px; translate: -50% 0; padding: .5em 1.1em; background: var(--ink); color: #fff; border-radius: 9px; font-weight: 700; pointer-events: none; animation: toast 1.6s both; }
+@keyframes toast { 0%, 100% { opacity: 0; } 12%, 80% { opacity: 1; } }
 
 .button {
   display: inline-flex; align-items: center; justify-content: center; gap: .5em; min-height: 48px; padding: .55em 1.2em;

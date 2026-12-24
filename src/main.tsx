@@ -9,6 +9,7 @@ import './styles/toys.css';
 import './styles/screens.css';
 import './styles/calm.css';
 import { Sprites } from './ui/Art';
+import { Toast } from './ui/Toast';
 import { watchLayout } from './ui/layout';
 
 watchLayout();
@@ -16,4 +17,4 @@ watchKeyboard();
 listenForFirstTap();
 
 const root = document.getElementById('root');
-if (root) createRoot(root).render(<><Sprites /><App /></>);
+if (root) createRoot(root).render(<><Sprites /><App /><Toast /></>);

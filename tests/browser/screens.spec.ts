@@ -89,6 +89,25 @@ test('everything still fits with the largest text', async ({ page }) => {
   await expect(button(page, 'Send back')).toBeInViewport();
 });
 
+test('M mutes, and says so', async ({ page }) => {
+  await remember(page, save());
+  await page.goto('./');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await page.keyboard.press('m');
+  await expect(page.getByRole('status').getByText('Sound off')).toBeAttached();
+  await page.goto('./#/settings');
+  await expect(page.getByRole('switch', { name: /^Sound/ })).not.toBeChecked();
+});
+
+test('nothing can push the game sideways', async ({ page }) => {
+  await remember(page, save());
+  await page.goto('./#/day/14?geese=7');
+  await startWork(page);
+  await page.keyboard.press('1');
+  for (let i = 0; i < 25; i++) await page.keyboard.press('Tab');
+  expect(await page.evaluate(() => [document.scrollingElement, ...document.querySelectorAll('main, .wall, .desk')].map((element) => element?.scrollLeft ?? 0))).toEqual([0, 0, 0, 0]);
+});
+
 test('settings are kept, and the story can be started again', async ({ page }) => {
   await remember(page, save());
   await page.goto('./#/settings');

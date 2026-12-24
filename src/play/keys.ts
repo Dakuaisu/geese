@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import type { ToolId } from '../engine/content';
 import { toolsToday, type Slot } from '../engine';
 import { changeSettings, getSave } from '../save';
+import { toast } from '../ui/Toast';
 import type { Session } from './session';
 import { toolKeys } from '../desk/Shelf';
 
@@ -13,7 +14,10 @@ export function watchKeyboard() {
   addEventListener('keydown', (event) => {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
     document.documentElement.dataset['keys'] = '';
-    if (event.key.toLowerCase() === 'm' && !(event.target instanceof HTMLInputElement)) changeSettings({ sound: !getSave().settings.sound });
+    if (event.key.toLowerCase() !== 'm' || event.target instanceof HTMLInputElement) return;
+    const sound = !getSave().settings.sound;
+    changeSettings({ sound });
+    toast(sound ? 'Sound on' : 'Sound off');
   });
 }
 
