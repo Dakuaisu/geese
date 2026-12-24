@@ -10,7 +10,7 @@ const browser = await chromium.launch();
 const kinds = ['count', 'people', 'code', 'boast'];
 const story = (geese) => ({
   shape: 1,
-  settings: { sound: false, volume: 0, text: 100, lessMotion: true, quickTools: false },
+  settings: { sound: true, volume: 0.6, text: 100, lessMotion: true, quickTools: false },
   earned: { met: true, taught: 3, daysDone: 0, seen: [], shifts: {}, bestOvertime: 0 },
   atWork: false, picks: {},
   games: { today: null, overtime: null, friend: null, story: { mode: 'story', phase: 'morning', day: 1, lastGoose: 0, items: [], gosling: false, geese: Array.from({ length: geese }, (_, id) => ({ id: id + 1, kind: kinds[id % kinds.length] })) } },

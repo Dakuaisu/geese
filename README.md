@@ -78,6 +78,7 @@ The design left some things open. This is what was picked.
 - On a phone, today's rule is a small note you can tap, and geese nap on the floor because there's no tray to sleep on.
 - With less motion on, geese stay where they are.
 - Tapping a tool that can't check the picked claim picks the tool instead, so no tap does nothing.
+- While sound is off, the office shows an Unmute button, so silence explains itself.
 - There are three sounds beyond the ones in the design: paper, the security camera, and a voice on the phone.
 - Result pages send people on with a script and not a redirect, so that link previews stay long enough to see the picture.
 

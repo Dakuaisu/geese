@@ -6,7 +6,7 @@ import { Door, StoreroomDoor } from '../room/Door';
 import { CaughtGoose, Flock, Gosling } from '../room/Flock';
 import type { useFlock } from '../room/useFlock';
 import { GooseArt } from '../room/GooseArt';
-import { BackToFront, RuleCard, Sign } from '../room/Sign';
+import { BackToFront, RuleCard, Sign, Unmute } from '../room/Sign';
 import { Chip, Worker } from '../room/Worker';
 import { DeskItems } from '../desk/Tray';
 import type { Layout } from '../ui/layout';
@@ -57,6 +57,7 @@ export function PlayWall({ stage, flock, seated, inChair, cost, text, layout, ch
     <section className="wall wall-tiles" aria-label="The office">
       {layout === 'phone' ? <p className="count">{text.pill}</p> : <Sign {...text} />}
       <BackToFront onLeave={onLeave} />
+      <Unmute />
       {working && (
         <>
           {layout !== 'phone' && <Clock now={shown.clock} end={shown.end} cost={cost} />}

@@ -1,4 +1,5 @@
-import { getSave } from '../save';
+import { NORMAL_VOLUME, changeSettings, getSave, isMuted } from '../save';
+import { toast } from '../ui/Toast';
 import { VARY, recipes, type Noise, type Recipe, type SoundId, type Tone } from './recipes';
 
 let audio: { readonly context: AudioContext; readonly noise: AudioBuffer } | null = null;
@@ -15,20 +16,18 @@ function pageHasGone(error: unknown) {
   if (!(error instanceof DOMException)) throw error;
 }
 
-let waking = false;
 /** Browsers only allow sound after a tap or a key, so nothing exists until then. Phones also put it to sleep now and then. */
 function wakeUp() {
   if (!audio) {
     const context = new AudioContext();
     audio = { context, noise: makeNoise(context) };
   }
-  if (waking || audio.context.state === 'running') return;
-  waking = true;
-  void audio.context.resume().catch(pageHasGone).finally(() => { waking = false; });
+  // A phone can leave this unanswered for good, so it's asked again on every tap until there's sound.
+  if (audio.context.state !== 'running') void audio.context.resume().catch(pageHasGone);
 }
 export function listenForFirstTap() {
-  addEventListener('pointerdown', wakeUp, { capture: true });
-  addEventListener('keydown', wakeUp, { capture: true });
+  // On a touch screen, a finger going down may not count as a tap yet. The click after it does.
+  for (const kind of ['pointerdown', 'keydown', 'click'] as const) addEventListener(kind, wakeUp, { capture: true });
 }
 
 /** Where a fade ends, compared to where it started. The last few milliseconds go to nothing, so it doesn't click. */
@@ -102,8 +101,24 @@ function make(context: BaseAudioContext, noise: AudioBuffer, recipe: Recipe, vol
   for (const layer of recipe.layers) addLayer(context, noise, layer, pitch, master);
 }
 
+/** Its clock stops while it's asleep, so everything asked for then would come out at once, very loudly. Only one sound can wait. */
+let waitingSince = -1;
+
 export function playSound(id: SoundId, share = 1) {
-  const { sound, volume } = getSave().settings;
-  if (!audio || !sound || volume === 0 || document.hidden) return;
-  make(audio.context, audio.noise, recipes[id], volume * share);
+  const { settings } = getSave();
+  if (!audio || isMuted(settings) || document.hidden) return;
+  const { context, noise } = audio;
+  if (context.state !== 'running') {
+    if (context.currentTime === waitingSince) return;
+    waitingSince = context.currentTime;
+  }
+  make(context, noise, recipes[id], settings.volume * share);
+}
+
+export function switchSound() {
+  const { settings } = getSave();
+  const on = isMuted(settings);
+  changeSettings(on ? { sound: true, volume: settings.volume || NORMAL_VOLUME } : { sound: false });
+  toast(on ? 'Sound on' : 'Sound off');
+  if (on) playSound('duck');
 }

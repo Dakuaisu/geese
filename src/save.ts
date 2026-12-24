@@ -45,10 +45,13 @@ export type Save = {
   readonly atWork: boolean;
 };
 
+export const isMuted = ({ sound, volume }: Settings) => !sound || volume === 0;
+export const NORMAL_VOLUME = 0.6;
+
 const noGames: Games = { story: null, today: null, overtime: null, friend: null };
 const fresh: Save = {
   shape: SHAPE,
-  settings: { sound: true, volume: 0.6, text: 100, lessMotion: null, quickTools: false },
+  settings: { sound: true, volume: NORMAL_VOLUME, text: 100, lessMotion: null, quickTools: false },
   earned: { met: false, taught: 0, daysDone: 0, seen: [], shifts: {}, bestOvertime: 0 },
   games: noGames,
   picks: {},

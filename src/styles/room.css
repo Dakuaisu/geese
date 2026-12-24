@@ -14,12 +14,15 @@
 }
 .sign b { display: block; font: 900 calc(88 * var(--u)) / .95 var(--sign); }
 
-.to-front {
+.to-front, .unmute {
   position: absolute; z-index: 6; left: calc(56 * var(--u)); top: 0; height: 44px; display: flex; align-items: center; gap: 2px; padding-right: 12px;
   font-size: calc(var(--text) * clamp(14px, 15 * var(--u), 26px)); font-weight: 700; color: #17494d;
 }
-.to-front svg { width: 1.35em; height: 1.35em; min-width: 20px; }
-.to-front:hover span { text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 2px; }
+:is(.to-front, .unmute) svg { width: 1.35em; height: 1.35em; min-width: 20px; }
+:is(.to-front, .unmute):hover span { text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 2px; }
+/* The see-through border keeps it big enough to tap. */
+.unmute { margin-left: -7px; padding: 0 .6em; border: 7px solid transparent; border-radius: 15px; background: #fff padding-box; line-height: 1; }
+.to-front + .unmute { margin-left: 7.4em; }
 
 /* The clock */
 .clock { position: absolute; left: calc(356 * var(--u)); top: calc(66 * var(--u)); width: calc(150 * var(--u)); }
@@ -116,7 +119,7 @@
 :root[data-layout='mid'] {
   .sign { left: 16px; top: 40px; width: calc(176px * var(--text)); padding: 8px 10px; border-width: 4px; font-size: calc(var(--text) * 15px); }
   .sign b { font-size: 54px; }
-  .to-front { left: 10px; }
+  .to-front, .unmute { left: 10px; }
   .clock { left: calc(32px + 176px * var(--text)); top: 52px; width: 104px; }
   .time { left: calc(32px + 176px * var(--text)); top: 162px; width: 104px; }
   .on-clock { left: calc(56px + 176px * var(--text)); top: -2px; width: 54px; }
@@ -141,7 +144,10 @@
   .wall:not(:has(.to-front)) .count { padding-left: 11px; }
   .wall .to-front { left: 8px; top: 6px; width: 172px; height: 44px; padding: 0; color: var(--ink); }
   .wall .to-front svg { margin-left: 9px; }
-  .wall .to-front span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .wall :is(.to-front, .unmute) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .wall .unmute { left: 8px; top: 50px; width: 44px; margin: 0; padding: 0; border-width: 4px; border-radius: 12px; justify-content: center; }
+  .wall:has(.rule-card) .unmute { left: 58px; }
+  .unmute svg { width: 25px; height: 25px; }
   .time { z-index: 5; left: auto; right: 12px; top: 10px; width: auto; display: flex; align-items: center; min-height: 36px; font-size: min(1em, 4.8vw); padding: 4px 11px 4px 7px; border-radius: 8px; }
   .time span { display: inline; }
   .clock { position: static; width: 26px; margin-right: 6px; }

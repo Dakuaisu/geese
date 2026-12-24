@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { MANY_GEESE, type Goose } from '../engine';
 import { Door } from '../room/Door';
 import { Flock, Gosling } from '../room/Flock';
-import { BackToFront } from '../room/Sign';
+import { BackToFront, Unmute } from '../room/Sign';
 import { useFlock } from '../room/useFlock';
 import { go } from '../route';
 import { useCalm, useLayout } from '../ui/layout';
@@ -35,6 +35,7 @@ export function QuietOffice({ geese, gosling = false, sign, seat, canGoBack = tr
       <section className="wall wall-tiles" aria-label="The office">
         {sign}
         {canGoBack && <BackToFront onLeave={() => go('')} />}
+        <Unmute />
         <Door state="shut" />
         <Flock birds={flock.birds} seated={nobody} lanyard={geese.length >= MANY_GEESE ? (geese[0]?.id ?? null) : null} staring={false} speaker={null} onTap={flock.honkBack} />
         {gosling && <Gosling />}
