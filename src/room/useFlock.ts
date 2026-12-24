@@ -41,6 +41,9 @@ type Watch = Place & {
 };
 
 const ARRIVES_MS = 2400;
+const LEAVES_MS = 2200;
+/** Geese that honk to themselves do it quietly. */
+const FAR_AWAY = 0.3;
 const SPEED_MS_PER_PERCENT = 55;
 const pause = () => 6000 + Math.random() * 9000;
 const pick = <T>(list: readonly T[]): T | undefined => list[Math.floor(Math.random() * list.length)];
@@ -69,7 +72,7 @@ export function useFlock(watch: Watch): { readonly birds: readonly Bird[]; at(po
     const here = new Set(geese.map((goose) => goose.id));
     setBirds((all) => {
       const known = new Set(all.map((bird) => bird.id));
-      const next = all.map((bird) => (here.has(bird.id) || bird.going ? bird : { ...walk(settle(bird), door), going: true }));
+      const next = all.map((bird) => (here.has(bird.id) || bird.going ? bird : { ...walk(settle(bird), door), ms: LEAVES_MS, going: true }));
       for (const goose of geese) if (!known.has(goose.id)) next.push(arrive(goose, next.map((bird) => bird.home), door));
       return next;
     });
@@ -114,7 +117,7 @@ export function useFlock(watch: Watch): { readonly birds: readonly Bird[]; at(po
         case 'headset': change(id, (bird) => ({ ...bird, headset: true })); back(5000); break;
         case 'honk':
           change(id, (bird) => ({ ...bird, pose: 'honk', flip: bird.x < latest.current.middle }));
-          playSound('honk');
+          playSound('honk', FAR_AWAY);
           back(600);
           break;
         case 'carry': {

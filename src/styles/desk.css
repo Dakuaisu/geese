@@ -23,12 +23,13 @@
 .middle { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; color: var(--ink); }
 .report { position: relative; width: 100%; height: 100%; }
 .paper { position: relative; height: 100%; display: flex; flex-direction: column; padding: calc(24 * var(--u)) calc(32 * var(--u)) calc(22 * var(--u)); background: var(--paper); border-radius: 3px; box-shadow: 0 calc(14 * var(--u)) 0 calc(-6 * var(--u)) rgb(0 0 0 / .2); }
+.paper-text { display: contents; }
 .paper h1, .long-slip h1, .morning-card h1, .offer h1 { font: 700 calc(var(--text) * clamp(20px, 25 * var(--u), 38px)) / 1.2 var(--sign); }
 .job { margin-top: .2em; color: var(--grey); }
 .notebook { display: flex; align-items: center; gap: .4em; margin-top: .3em; font-size: .9em; }
 .notebook svg { width: 1.6em; flex: none; }
 .closing-note { margin-top: .5em; padding: .3em .7em; background: var(--duck); border-radius: 6px; font-weight: 700; }
-.claims { min-height: 0; margin: calc(16 * var(--u)) calc(-98 * var(--u)) 0 0; padding: 4px calc(98 * var(--u)) 6px 0; display: grid; gap: calc(9 * var(--u)); align-content: start; overflow-y: auto; scrollbar-width: none; }
+.claims { min-height: 0; margin: calc(16 * var(--u)) calc(-98 * var(--u)) 0 0; padding: 4px calc(98 * var(--u)) 6px 0; display: grid; grid-auto-rows: max-content; gap: calc(9 * var(--u)); align-content: start; overflow-y: auto; scrollbar-width: none; }
 .claims li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; min-height: calc(54 * var(--u)); }
 .claims li > button { grid-area: 1 / 1; display: flex; flex-wrap: wrap; align-items: center; gap: .2em .6em; width: 100%; height: 100%; min-height: 44px; padding: .5em .75em; text-align: left; background: var(--claim); border-radius: 7px; font-size: calc(var(--text) * clamp(16px, 21 * var(--u), 32px)); line-height: 1.3; }
 .claims li > button:hover { background: #dcebe9; }
@@ -57,9 +58,12 @@
 .sign-off .box { flex: 1; height: calc(58 * var(--u)); border: 3px dashed var(--line); border-radius: 8px; }
 .mark {
   position: absolute; right: calc(70 * var(--u)); bottom: calc(20 * var(--u)); padding: 0 .35em; border: .13em solid; border-radius: .2em; color: var(--lgtm);
-  font: 900 calc(48 * var(--u)) / 1.25 var(--sign); transform: rotate(-7deg); background: rgb(255 255 255 / .7); animation: mark .35s both;
+  font: 900 calc(48 * var(--u)) / 1.25 var(--sign); transform: rotate(-7deg); background: rgb(255 255 255 / .7); animation: mark .09s step-end backwards;
 }
-.mark[data-stamp='back'] { color: var(--back); transform: rotate(5deg); }
+.mark[data-stamp='back'] { right: calc(52 * var(--u)); font-size: calc(41 * var(--u)); color: var(--back); transform: rotate(5deg); }
+
+/* Down in 90 ms, everything stops for 60, and up again in 200. */
+.stamper { position: absolute; right: calc(84 * var(--u)); bottom: calc(34 * var(--u)); width: calc(150 * var(--u)); min-width: 110px; animation: stamp-down .35s both; pointer-events: none; }
 
 /* Stamps */
 .right { display: flex; flex-direction: column; align-items: flex-end; gap: calc(16 * var(--u)); }
@@ -91,7 +95,8 @@
 @keyframes pop-in { from { opacity: 0; } }
 @keyframes print { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes stick { from { transform: rotate(2deg) scale(1.08); } }
-@keyframes mark { 0% { opacity: 0; transform: rotate(-7deg) scale(1.9); } 26%, 43% { opacity: 1; transform: rotate(-7deg) scale(.94); } }
+@keyframes mark { from { opacity: 0; } }
+@keyframes stamp-down { 0% { transform: translate(12%, -130%) rotate(14deg); opacity: 0; } 8% { opacity: 1; } 25.7%, 42.8% { transform: none; opacity: 1; } 95% { opacity: 1; } 100% { transform: translate(12%, -150%) rotate(12deg); opacity: 0; } }
 @keyframes point { from { translate: 0 0; } to { translate: -5px -9px; } }
 @keyframes cross { from { left: -18%; } to { left: 104%; } }
 @keyframes waddle-flipped { from { rotate: -3deg; } to { rotate: 3deg; } }
@@ -132,7 +137,8 @@
   .tray-art .goose { width: 90px; margin-left: -45px; bottom: 14px; }
   .desk-items { flex-wrap: wrap; justify-content: center; }
   .desk-items svg { width: 46px; }
-  .mark { right: 24px; font-size: 40px; }
+  .mark, .mark[data-stamp='back'] { right: 22px; font-size: 32px; }
+  .stamper { right: 30px; }
 }
 
 :root[data-layout='phone'] {
@@ -146,9 +152,10 @@
   .tool svg.art { max-height: 58px; }
   .tool b { margin-top: 3px; white-space: nowrap; font-size: .94em; padding: .02em .4em; }
   .tool small { font-size: .84em; }
-  .paper { padding: 13px 14px 12px; box-shadow: none; }
+  .paper { padding: 0; box-shadow: none; overflow: hidden; }
+  .paper-text { display: block; height: 100%; padding: 13px 14px 12px; overflow-y: auto; overscroll-behavior: contain; }
   .paper h1 { font-size: calc(var(--text) * 20px); }
-  .claims { margin: 10px 0 0; padding: 0; gap: 7px; }
+  .claims { margin: 10px 0 0; padding: 0; gap: 7px; overflow: visible; }
   .claims li { min-height: 48px; border-radius: 7px; background: var(--claim); align-content: center; }
   .claims li > button { background: none; font-size: calc(var(--text) * 18px); padding: 10px 13px; min-height: 48px; }
   .claims li > button:hover { background: none; }
@@ -162,7 +169,8 @@
   .slip p { font-size: calc(var(--text) * 15px); padding: .45em .8em .8em; }
   .slip b { display: inline; font-size: 1.2em; }
   .sign-off { display: none; }
-  .mark { right: 18px; bottom: 14px; font-size: 44px; }
+  .mark, .mark[data-stamp='back'] { right: 18px; bottom: 14px; font-size: 42px; }
+  .stamper { right: 26px; bottom: 26px; }
   .stamps { gap: 10px; margin: 0; }
   .stamp { flex: 1; font-size: min(calc(var(--text) * 21px), 6vw); white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 60px; padding: 4px; border-radius: 9px; background: var(--c); }
   .stamp svg { width: 36px; }

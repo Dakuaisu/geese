@@ -2,7 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { workers, type Kind } from '../engine/content';
 import { fits, minutesLeft, type Job, type Slot, type State } from '../engine';
 import { slipKey, type Stage } from '../play/stage';
-import { Art } from '../ui/Art';
+import { Art, cssVars } from '../ui/Art';
 import { Hand } from './Hand';
 import { Slip } from './Slip';
 
@@ -57,6 +57,7 @@ export function Report({ stage, job, from, showHand, crossing, onPick }: Props) 
   return (
     <article className="report" data-paper={stage.paper} aria-labelledby="report-title">
       <div className="paper">
+        <div className="paper-text">
         <h1 id="report-title">Report from {nameOf(job)}{job.returns > 0 && job.worker !== 'chip' ? `, version ${job.returns + 1}` : ''}</h1>
         <p className="job">Job: {job.job}.{from && <> Sent by <bdi>{from}</bdi>.</>}</p>
         <Notebook shown={shown} job={job} />
@@ -83,8 +84,14 @@ export function Report({ stage, job, from, showHand, crossing, onPick }: Props) 
             );
           })}
         </ol>
+        </div>
         <p className="sign-off"><span>Checked by a human</span><span className="box" /></p>
-        {stage.stamp && <p className="mark" data-stamp={stage.stamp}>{stage.stamp === 'lgtm' ? 'LGTM' : 'Sent back'}</p>}
+        {stage.stamp && (
+          <>
+            <p className="mark" data-stamp={stage.stamp}>{stage.stamp === 'lgtm' ? 'LGTM' : 'Sent back'}</p>
+            <Art className="stamper" name="stamp" box="0 0 120 132" style={cssVars({ '--c': stage.stamp === 'lgtm' ? 'var(--lgtm)' : 'var(--back)' })} />
+          </>
+        )}
       </div>
       {crossing}
     </article>

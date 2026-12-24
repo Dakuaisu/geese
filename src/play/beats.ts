@@ -1,13 +1,11 @@
 // Turns what happened into what's seen and heard, and when.
 import { storeroom, workers } from '../engine/content';
 import { assertNever, type GameEvent, type Goose, type Job, type State } from '../engine';
-import type { SoundId } from '../sound/recipes';
 import { atRest, slipKey, type Beat, type Stage } from './stage';
 
 export type Tempo = { readonly calm: boolean };
 
 const nameOf = (job: Job) => (job.worker === 'chip' ? 'Chip' : workers[job.worker].name);
-const voice = (job: Job): SoundId => `speech-${job.worker}`;
 const show = (stage: Stage, change: Partial<State>): Partial<Stage> => ({ shown: { ...stage.shown, ...change } });
 const letIn = (stage: Stage, goose: Goose, day: number) => show(stage, { geese: [...stage.shown.geese, goose], lastGoose: day });
 
@@ -24,7 +22,7 @@ function beatsFor(event: GameEvent, after: State, signing: number): readonly Bea
       if (!job) return [];
       return [
         { ms: 500, change: { ...atRest(after), says: null, chair: 'arriving', paper: 'landing' }, sound: 'chair' },
-        { ms: 0, change: { chair: 'here', paper: 'here', says: event.says, announce: `Report from ${nameOf(job)}. ${event.says}` }, sound: voice(job) },
+        { ms: 0, change: { chair: 'here', paper: 'here', says: event.says, announce: `Report from ${nameOf(job)}. ${event.says}` } },
       ];
     }
     case 'slip': {
@@ -39,10 +37,7 @@ function beatsFor(event: GameEvent, after: State, signing: number): readonly Bea
       ];
     }
     case 'gooseMoved': return [{ ms: 400, sound: 'honk', change: (stage) => show(stage, { sitting: after.sitting, clock: after.clock, breadUsed: after.breadUsed }) }];
-    case 'approved': {
-      const job = after.pile[event.report];
-      return [press('lgtm'), { ms: 700, change: { says: event.says }, ...(job && { sound: voice(job) }) }, ...rollOut];
-    }
+    case 'approved': return [press('lgtm'), { ms: 700, change: { says: event.says } }, ...rollOut];
     case 'caught': return [
       press('back'),
       { ms: 750, sound: 'honk', change: { caught: { kind: event.kinds[0] ?? 'count', leaving: false }, says: event.says, announce: `Caught. ${event.says}` } },
@@ -81,13 +76,13 @@ function beatsFor(event: GameEvent, after: State, signing: number): readonly Bea
     case 'morning': return [{ ms: 0, change: atRest(after) }];
     case 'susanFreed': return [
       { ms: 500, sound: 'door', change: (stage) => ({ storeroom: 'open', ...show(stage, { clock: after.clock }) }) },
-      ...storeroom.susan.map((line, i): Beat => ({ ms: 'read', change: { susanSays: i, announce: line }, sound: 'speech-susan' })),
+      ...storeroom.susan.map((line, i): Beat => ({ ms: 'read', change: { susanSays: i, announce: line } })),
       { ms: 0, change: (stage) => ({ susanSays: null, storeroom: 'shut', ...show(stage, { susanFreed: true }) }) },
     ];
     case 'lastReport': return [
       { ms: 0, change: { ...atRest(after), chair: 'empty', paper: 'none' } },
       ...(event.susanHelps ? [{ ms: 'read', change: { susanHelps: true }, sound: 'chair' } as const] : []),
-      { ms: 900, change: { susanHelps: false, chair: 'arriving', paper: 'landing', announce: 'Chip comes down from the ceiling with a report about you.' }, sound: 'speech-chip' },
+      { ms: 900, change: { susanHelps: false, chair: 'arriving', paper: 'landing', announce: 'Chip comes down from the ceiling with a report about you.' } },
       { ms: 0, change: { chair: 'here', paper: 'here' } },
     ];
     case 'takeover': return [{ ms: 1900, change: { staring: true, announce: 'Ten geese. They all turn to look at you.' }, sound: 'honk' }, { ms: 0, change: atRest(after) }];

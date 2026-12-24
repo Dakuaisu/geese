@@ -6,6 +6,7 @@
 /* Where things end up, when they'd normally have moved there. */
 :root[data-calm] {
   .worker.leaving, .chip.leaving, .report[data-paper='leaving'] .paper, .bird[data-going], .caught-goose[data-leaving], .sunk-box[data-soup] { opacity: 0; }
+  .stamper, .wheeled-out { display: none; }
   .toy-scale .load[data-on] { transform: translate(170px, 140px); }
   .plate[data-down] { transform: translateY(12px); }
   .holding[data-broken] { transform: scaleY(.45) skewX(12deg); }

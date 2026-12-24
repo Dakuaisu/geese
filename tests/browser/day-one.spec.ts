@@ -5,7 +5,7 @@ test('day 1 can be finished with only the keyboard', async ({ page, baseURL }) =
   const isFine = watch(page, baseURL);
   await page.goto('./');
   for (let line = 0; line < 4; line++) await page.keyboard.press('Enter');
-  await expect(page.getByText('Hi, human!')).toBeVisible();
+  await expect(page.getByText('Hi, human!').first()).toBeVisible();
   await page.keyboard.press('Enter');
   await expect(title(page)).toHaveText('Monday, day 1');
   await page.keyboard.press('Enter');
@@ -30,7 +30,7 @@ test('day 1 can be finished with only the keyboard', async ({ page, baseURL }) =
   await expect(title(page)).toHaveText('Monday, day 1');
   await expect(page.getByText('A quiet day. Chip is worried.')).toBeVisible();
   await page.keyboard.press('Enter');
-  await expect(page.getByText('Meet Brenda.')).toBeVisible();
+  await expect(page.getByText('Meet Brenda.').first()).toBeVisible();
   isFine();
 });
 
@@ -83,6 +83,7 @@ test('a reload in the middle of a report changes nothing', async ({ page }) => {
   await button(page, /^Tip them in the bath/).click();
   await expect(report(page).getByText('20 in the water. 20 floating.')).toBeVisible();
   await expect(page.locator('[data-printing]')).toHaveCount(0);
+  await expect(page.locator('.bubble .unsaid')).toHaveText('');
   const look = async () => ({ report: await report(page).innerText(), time: await page.locator('.time').innerText(), says: await page.locator('.bubble').innerText(), picked: await claim(page, 1).getAttribute('aria-pressed'), story: await savedStory(page) });
   const before = await look();
   await page.reload();

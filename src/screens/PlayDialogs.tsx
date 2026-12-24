@@ -4,6 +4,7 @@ import type { Session } from '../play/session';
 import type { Stage } from '../play/stage';
 import { Worker } from '../room/Worker';
 import { Dialog, Question } from '../ui/Dialog';
+import { Typed } from '../ui/Typed';
 import { MissedLines } from './Evening';
 
 export type Ask = { readonly about: 'home' | 'storeroom' | 'rule' } | { readonly about: 'goose'; readonly tool: ToolId };
@@ -55,7 +56,7 @@ export function Reading({ stage, onRead }: { readonly stage: Stage; readonly onR
     return (
       <Dialog key={susanSays} className="susan-dialog" label="Susan" onClose={onRead}>
         <Worker who="susan" />
-        <p className="speech">{storeroom.susan[susanSays]}</p>
+        <p className="speech"><Typed text={storeroom.susan[susanSays] ?? ''} voice="speech-susan" /></p>
         <button className="button" autoFocus onClick={onRead}>{susanSays < storeroom.susan.length - 1 ? 'Go on' : 'Thank you, Susan'}</button>
       </Dialog>
     );

@@ -56,6 +56,26 @@ test('the first visit and the desk do too, in every state', async ({ page, baseU
   isFine();
 });
 
+test('three slips never cover a claim or each other', async ({ page }) => {
+  await remember(page, save({ settings: { sound: false, volume: 0, text: 100, lessMotion: true, quickTools: true } }));
+  await page.goto('./#/day/12');
+  await startWork(page);
+  for (const number of [1, 2, 3]) {
+    if (await claim(page, number).getAttribute('aria-pressed') !== 'true') await claim(page, number).click();
+    await page.locator('.tool[data-look=lit]').first().click();
+    await expect(page.locator('.slip')).toHaveCount(number);
+  }
+  await expect(page.locator('[data-printing]')).toHaveCount(0);
+  const overlaps = await page.evaluate(() => {
+    const box = (element: Element | null) => element?.getBoundingClientRect() ?? new DOMRect();
+    const hits = (a: DOMRect, b: DOMRect) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 3 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 3;
+    const words = [...document.querySelectorAll('.say, .sticker')].map(box);
+    const slips = [...document.querySelectorAll('.slip')].map(box);
+    return slips.flatMap((slip, i) => [...words.filter((word) => hits(slip, word)).map(() => `slip ${i + 1} covers words`), ...slips.slice(i + 1).filter((other) => hits({ ...slip, bottom: slip.bottom - 14 } as DOMRect, other)).map(() => `slip ${i + 1} covers the next one`)]);
+  });
+  expect(overlaps).toEqual([]);
+});
+
 test('everything still fits with the largest text', async ({ page }) => {
   await remember(page, save({ settings: { sound: false, volume: 0, text: 150, lessMotion: true, quickTools: true } }));
   for (const path of ['', 'today', 'write', 'guide', 'settings', 'day/11?geese=5']) {

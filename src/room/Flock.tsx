@@ -50,10 +50,10 @@ export function Flock({ birds, seated, lanyard, staring, speaker, onTap }: Props
 }
 
 /** Caught. It looks at the player from behind the chair, then leaves by the door. */
-export function CaughtGoose({ kind, leaving }: { readonly kind: Kind; readonly leaving: boolean }) {
+export function CaughtGoose({ kind, leaving, onTheLeft }: { readonly kind: Kind; readonly leaving: boolean; readonly onTheLeft: boolean }) {
   return (
     <div className="caught-goose" data-leaving={leaving || undefined}>
-      <div className="turn" data-flip={leaving || undefined}><GooseArt kind={kind} pose={leaving ? 'side' : 'stare'} /></div>
+      <div className="turn" data-flip={leaving || !onTheLeft || undefined}><GooseArt kind={kind} pose={leaving ? 'side' : 'stare'} /></div>
     </div>
   );
 }

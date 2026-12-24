@@ -1,5 +1,5 @@
 // npm run pictures
-// Takes the pictures for link previews and the README from the real game. Run `npm run build` first.
+// Takes the pictures for link previews and the README from the real game.
 import { chromium } from '@playwright/test';
 import { preview } from 'vite';
 
@@ -64,8 +64,9 @@ await office({ geese: 3, sign: { title: 'Geese in Production', line: 'AIs write 
 const results = ['No geese got in', '1 goose got in', '2 geese got in', '3 geese got in'];
 for (const [geese, title] of results.entries()) await office({ geese, sign: { title, line: 'Geese in Production, today’s shift' }, path: `public/r/${geese}/picture.png` });
 
-// The desk, for the README.
+// The desk, for the README. The same reports are dealt every time, so its description stays true.
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+await page.addInitScript(() => { crypto.getRandomValues = (list) => list.fill(3); Math.random = () => 0.4; });
 await page.addInitScript((save) => localStorage.setItem('geese:v1', JSON.stringify(save)), { ...story(0), settings: { ...story(0).settings, lessMotion: true, quickTools: true } });
 await page.goto(`${home}#/day/5?geese=5`);
 await page.getByRole('button', { name: 'Thanks, Chip' }).click();

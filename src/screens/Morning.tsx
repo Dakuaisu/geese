@@ -2,6 +2,7 @@ import { mornings, toolIds, tools } from '../engine/content';
 import type { State } from '../engine';
 import { ToolArt } from '../desk/toolArt';
 import { Art } from '../ui/Art';
+import { Typed } from '../ui/Typed';
 import { dayName } from './dayNames';
 
 type Props = { readonly shown: State; readonly step: 'chip' | 'card'; readonly onStep: () => void; readonly onStart: () => void };
@@ -13,7 +14,7 @@ export function Morning({ shown, step, onStep, onStart }: Props) {
   if (step === 'chip') {
     return (
       <div className="chip-says" key="chip">
-        <p className="speech">{morning.chip}</p>
+        <p className="speech"><Typed text={morning.chip} voice="speech-chip" /></p>
         <button className="button" autoFocus onClick={onStep}>Thanks, Chip</button>
       </div>
     );

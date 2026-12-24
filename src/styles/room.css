@@ -63,6 +63,7 @@
 /* The worker */
 .worker { position: absolute; z-index: 3; left: 50%; bottom: calc(-46 * var(--u)); width: calc(320 * var(--u)); margin-left: calc(-160 * var(--u)); }
 .worker.nobody { z-index: 1; }
+.worker.wheeled-out { animation: wheeled-out 5s 1s ease-in-out both; }
 .chip { position: absolute; z-index: 3; left: 50%; top: calc(20 * var(--u)); width: calc(330 * var(--u)); margin-left: calc(-165 * var(--u)); }
 .bubble {
   position: absolute; z-index: 4; left: calc(50% + 114 * var(--u)); top: calc(62 * var(--u)); width: max-content; max-width: calc(228 * var(--u)); padding: calc(14 * var(--u)) calc(18 * var(--u));
@@ -82,8 +83,8 @@
 .goose[data-pose='asleep'] { animation: breathe 1.4s ease-in-out infinite alternate; }
 .honk-text { position: absolute; z-index: 5; left: calc(var(--x) * 1cqw - 10 * var(--u)); bottom: calc(150 * var(--u)); padding: .1em .6em; background: #fff; border-radius: 99px; font: 900 calc(var(--text) * clamp(16px, 26 * var(--u), 38px)) / 1.4 var(--sign); white-space: nowrap; animation: pop-up .15s var(--overshoot); }
 .honk-text[data-right] { left: auto; right: calc((100 - var(--x)) * 1cqw - 10 * var(--u)); }
-.caught-goose { position: absolute; z-index: 2; left: 50%; bottom: calc(60 * var(--u)); width: calc(190 * var(--u)); margin-left: calc(-60 * var(--u)); animation: rise .3s var(--overshoot); transition: transform 1.2s linear .1s, bottom .2s; }
-.caught-goose[data-leaving] { transform: translateX(44cqw); bottom: calc(-32 * var(--u)); }
+.caught-goose { position: absolute; z-index: 2; left: 50%; bottom: calc(26 * var(--u)); width: calc(186 * var(--u)); margin-left: calc(6 * var(--u)); animation: rise .3s var(--overshoot); transition: transform 1.2s linear .1s, bottom .2s; }
+.caught-goose[data-leaving] { transform: translateX(38cqw); bottom: calc(-32 * var(--u)); }
 .caught-goose[data-leaving] .goose { animation: waddle .3s ease-in-out infinite alternate; }
 .gosling { position: absolute; z-index: 4; left: 0; bottom: calc(-10 * var(--u)); width: calc(70 * var(--u)); transform: translateX(calc(var(--x) * 1cqw - 50%)); transition: transform 2.2s ease-in-out; }
 .gosling .goose { filter: sepia(1) saturate(2.2) hue-rotate(-8deg) brightness(1.25); }
@@ -99,6 +100,7 @@
 
 @keyframes roll-in { from { transform: translateX(-70cqw); } 78% { transform: translateX(1.4cqw) rotate(1.5deg); } to { transform: none; } }
 @keyframes roll-out { 20% { transform: translateX(1cqw) rotate(1deg); } to { transform: translateX(-75cqw) rotate(-2deg); } }
+@keyframes wheeled-out { 0% { transform: none; opacity: 1; } 12% { transform: translateX(-1cqw) rotate(-1deg); } 92% { transform: translateX(40cqw) scale(.94); opacity: 1; } to { transform: translateX(43cqw) scale(.92); opacity: 0; } }
 @keyframes come-down { from { transform: translateY(-110cqh); } to { transform: none; } }
 @keyframes rise { from { transform: translateY(80%); } to { transform: none; } }
 @keyframes pop-up { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -124,6 +126,8 @@
   .flock { --bird: 116px; }
   .bird { bottom: -20px; }
   .honk-text { bottom: 112px; }
+  .caught-goose { left: 54%; width: 132px; margin-left: 10px; }
+  .caught-goose[data-leaving] { transform: translateX(32cqw); bottom: -20px; }
   .storeroom, .storeroom-hit { left: calc(38px + 176px * var(--text)); width: 92px; height: 104px; }
   .glass { inset-inline: 10px; font-size: min(calc(var(--text) * 13px), 17px); }
 }
@@ -154,8 +158,8 @@
   .rule-card .rule { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .flock { --bird: clamp(64px, calc(118px - var(--count) * 6px), 112px); }
   .bird { bottom: -20px; }
-  .caught-goose { width: 104px; margin-left: -46px; bottom: 34px; }
-  .caught-goose[data-leaving] { bottom: -20px; }
+  .caught-goose { width: 104px; left: 43%; margin-left: -112px; bottom: 26px; }
+  .caught-goose[data-leaving] { bottom: -20px; transform: translateX(72cqw); }
   .gosling { width: 40px; bottom: -4px; }
   .honk-text { bottom: 92px; font-size: calc(var(--text) * 17px); }
 }

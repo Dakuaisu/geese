@@ -53,6 +53,9 @@ svg { display: block; }
 
 .out-loud { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
+/* Words that are on their way. They already take up their space. */
+.unsaid { visibility: hidden; }
+
 /* A key to press, shown once somebody uses the keyboard. */
 .key { display: none; }
 :root[data-keys] .key { display: inline-grid; place-items: center; min-width: 1.6em; height: 1.6em; padding: 0 .35em; border-radius: 5px; background: var(--ink); color: #fff; font: 600 calc(var(--text) * 14px) / 1 var(--mono); }

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { MANY_GEESE, onDesk } from '../engine';
 import type { Stage } from '../play/stage';
 import { Clock, timeText } from '../room/Clock';
@@ -10,6 +10,7 @@ import { BackToFront, RuleCard, Sign } from '../room/Sign';
 import { Chip, Worker } from '../room/Worker';
 import { DeskItems } from '../desk/Tray';
 import type { Layout } from '../ui/layout';
+import { Typed } from '../ui/Typed';
 import type { SignText } from './Play';
 
 type Props = {
@@ -39,10 +40,17 @@ export function PlayWall({ stage, flock, seated, inChair, cost, text, layout, ch
   const lanyard = shown.geese.length >= MANY_GEESE ? (shown.geese.find((goose) => !seated.has(goose.id))?.id ?? null) : null;
   const under = shown.geese.find((goose) => goose.id === inChair);
   const onClock = flock.at('clock');
+  // Whatever was being said before a reload isn't said again.
+  const [saidBefore] = useState(says);
   const showStoreroom = stage.storeroom === 'open' || onStoreroom !== undefined;
 
+  const evening = shown.phase === 'evening';
+  const someLeft = evening && shown.tally.wentHome + shown.tally.weekend > 0;
+  const susanLeaves = evening && shown.mode === 'story' && shown.day === 10;
+
   let seat: ReactNode = null;
-  if (chipIsHere) seat = <Chip className="arriving" />;
+  if (susanLeaves) seat = <Worker who="susan" className="wheeled-out" />;
+  else if (chipIsHere) seat = <Chip className="arriving" />;
   else if (job && chair !== 'empty') seat = job.worker === 'chip' ? <Chip className={chair} /> : <Worker key={shown.tray[0]} who={job.worker} className={chair} on={under} />;
 
   return (
@@ -57,13 +65,13 @@ export function PlayWall({ stage, flock, seated, inChair, cost, text, layout, ch
         </>
       )}
       {rule && <RuleCard text={rule} onTap={onRule} />}
-      <Door state={door} visitor={door === 'chained' ? missed?.lies[0]?.kind : undefined} onTap={onDoor} />
+      <Door state={someLeft || susanLeaves ? 'open' : door} visitor={door === 'chained' ? missed?.lies[0]?.kind : undefined} onTap={onDoor} />
       {showStoreroom && <StoreroomDoor state={stage.storeroom} onTap={onStoreroom} />}
       <Flock birds={flock.birds} seated={seated} lanyard={lanyard} staring={stage.staring} speaker={speaker} onTap={flock.honkBack} />
       {shown.gosling && <Gosling />}
-      {caught && <CaughtGoose {...caught} />}
+      {caught && <CaughtGoose {...caught} onTheLeft={layout === 'phone'} />}
       {seat}
-      {says && chair !== 'arriving' && <p className="bubble" key={says}>{says}</p>}
+      {says && chair !== 'arriving' && <p className="bubble" key={says}><Typed text={says} voice={`speech-${job?.worker ?? 'chip'}`} instant={says === saidBefore} /></p>}
       {layout === 'phone' && <DeskItems owned={shown.items} />}
       {shown.geese.length > 0 && <button className="honk-back" onClick={() => flock.honkBack(shown.geese[0]?.id ?? 0)}>Honk at the geese</button>}
     </section>
