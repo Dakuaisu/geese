@@ -1,0 +1,278 @@
+<svg xmlns="http://www.w3.org/2000/svg"><defs>
+
+<!-- 120 x 110 -->
+<g id="duck">
+  <path fill="#FFCF33" d="M12 62c2-7 9-7 14-3 8 5 18 2 24-5-7-5-11-13-11-22C39 16 52 4 68 4s29 12 29 28c0 8-3 15-9 20 15 6 24 16 24 28 0 17-22 27-50 27S12 92 12 62Z"/>
+  <path fill="#EDB200" d="M54 76c14 8 32 6 42-5 1 15-11 26-27 26-14 0-22-12-15-21Z"/>
+  <path fill="#F0642B" d="M90 28c9-4 20-2 25 3 3 3 1 7-3 7-5 5-15 6-22 2-4-3-4-10 0-12Z"/>
+  <circle cx="77" cy="25" r="5.500" fill="#221F1E"/><circle cx="79" cy="23" r="1.800" fill="#fff"/>
+</g>
+
+<!-- Goose parts share one 230 x 250 frame, facing left -->
+<g id="goose-legs">
+  <path fill="none" stroke="#221F1E" stroke-width="9" stroke-linecap="round" d="M122 190v40M154 188v42"/>
+  <path fill="#221F1E" d="M94 242c5-11 17-15 29-15 5 4 7 10 7 15ZM126 242c5-11 17-15 29-15 5 4 7 10 7 15Z"/>
+</g>
+<g id="goose-body">
+  <path fill="#221F1E" d="M192 128l35-18c4 14 0 32-17 41Z"/>
+  <path fill="#A58E74" d="M62 146c0-34 34-53 74-51 41 2 76 22 82 39 2 31-37 65-90 65-41 0-66-22-66-53Z"/>
+  <path fill="#E9DECB" d="M62 146c0-23 15-39 36-46-1 32 4 69 26 99-37 0-62-22-62-53Z"/>
+  <path fill="#86705A" d="M104 126c28-15 76-13 107 6-15 28-52 43-81 36-21-5-34-27-26-42Z"/>
+  <path fill="none" stroke="#6B5743" stroke-width="4" stroke-linecap="round" d="M128 139c18-6 41-6 58 1M136 153c13-4 29-4 40 0"/>
+</g>
+<g id="goose-head">
+  <path fill="none" stroke="#221F1E" stroke-width="28" stroke-linecap="round" d="M90 136C62 108 64 72 82 44"/>
+  <path fill="#221F1E" d="M50 41c0-17 14-28 32-28 18 0 30 12 30 28 0 15-12 25-29 25-19 0-33-9-33-25Z"/>
+  <path fill="#F7F4EC" d="M78 65c-4-13 1-26 14-32 9 3 13 11 9 21-4 9-13 14-23 11Z"/>
+  <path fill="#221F1E" d="M56 31 21 43c-4 1-3 6 1 6l36 6Z"/>
+  <circle cx="71" cy="34" r="6.500" fill="#F7F4EC"/><circle cx="69" cy="35" r="3.200" fill="#221F1E"/>
+  <path stroke="#221F1E" stroke-width="6" stroke-linecap="round" d="M61 25l18 4"/>
+</g>
+<g id="goose-honk">
+  <path fill="none" stroke="#221F1E" stroke-width="28" stroke-linecap="round" d="M90 136C56 116 50 86 60 58"/>
+  <path fill="#221F1E" d="M34 51c0-17 14-28 32-28 18 0 30 12 30 28 0 15-12 25-29 25-19 0-33-9-33-25Z"/>
+  <path fill="#F7F4EC" d="M64 75c-4-13 1-26 14-32 9 3 13 11 9 21-4 9-13 14-23 11Z"/>
+  <path fill="#221F1E" d="M42 38 6 28c-4-1-6 4-3 7l33 20ZM40 56 10 66c-4 1-3 6 1 6l36 1Z"/>
+  <path fill="#F0642B" d="M40 50 17 58c-3 1-2 5 1 5l26-1Z"/>
+  <circle cx="57" cy="43" r="6.500" fill="#F7F4EC"/><circle cx="55" cy="44" r="3.200" fill="#221F1E"/>
+  <path stroke="#221F1E" stroke-width="6" stroke-linecap="round" d="M47 33l18 5"/>
+</g>
+
+<!-- Chair and workers share one 260 x 300 frame. The seat is at y=200. -->
+<g id="chair">
+  <rect x="56" y="34" width="148" height="152" rx="32" fill="var(--c,#3D4C6E)"/>
+  <path stroke="#2A2F3A" stroke-width="12" d="M130 184v20"/>
+  <path fill="none" stroke="#2A2F3A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" d="M44 210v-46h-9M216 210v-46h9"/>
+  <rect x="36" y="200" width="188" height="32" rx="16" fill="var(--c,#3D4C6E)"/>
+  <path stroke="#2A2F3A" stroke-width="14" d="M130 232v28"/>
+  <path fill="none" stroke="#2A2F3A" stroke-width="10" stroke-linecap="round" d="M130 258 70 276M130 258l60 18M130 258v20"/>
+  <g fill="#221F1E"><circle cx="68" cy="284" r="9"/><circle cx="192" cy="284" r="9"/><circle cx="130" cy="287" r="9"/></g>
+</g>
+<g id="todd">
+  <path stroke="#221F1E" stroke-width="4" stroke-linecap="round" d="M150 118l12-30"/><circle cx="163" cy="84" r="7" fill="#F0642B"/>
+  <rect x="91" y="114" width="78" height="86" rx="15" fill="#8FD14F"/>
+  <rect x="100" y="123" width="60" height="43" rx="8" fill="#17393C"/>
+  <g fill="#E9FBE9"><circle cx="118" cy="140" r="5.500"/><circle cx="142" cy="140" r="5.500"/></g>
+  <path fill="#E9FBE9" d="M117 150h26c0 8-5 12-13 12s-13-4-13-12Z"/>
+  <g fill="#4F8424"><circle cx="112" cy="177" r="4"/><circle cx="130" cy="177" r="4"/><circle cx="148" cy="177" r="4"/><circle cx="112" cy="189" r="4"/><circle cx="130" cy="189" r="4"/><circle cx="148" cy="189" r="4"/></g>
+</g>
+<g id="kevin">
+  <rect x="46" y="16" width="40" height="86" rx="17" fill="#D9A441"/>
+  <g fill="#23262E"><circle cx="63" cy="33" r="10"/><circle cx="63" cy="59" r="10"/><circle cx="63" cy="85" r="10"/></g>
+  <rect x="72" y="2" width="120" height="198" rx="25" fill="#D9A441"/>
+  <rect x="78" y="8" width="108" height="186" rx="20" fill="#23262E"/>
+  <path fill="#0B0C0F" stroke="#fff" stroke-width="3.500" stroke-linejoin="round" d="M92 62h36v11c0 11-7 17-18 17s-18-6-18-17ZM136 62h36v11c0 11-7 17-18 17s-18-6-18-17Z"/>
+  <path stroke="#fff" stroke-width="3.500" d="M128 66h8"/><path stroke="#fff" stroke-width="4" stroke-linecap="round" d="M100 68l7 10M144 68l7 10"/>
+  <path fill="#fff" d="M102 116h60c0 20-11 31-30 31s-30-11-30-31Z"/><path stroke="#23262E" stroke-width="2.500" d="M117 116v26M132 116v31M147 116v26M103 129h58"/>
+</g>
+<g id="brenda">
+  <path fill="none" stroke="#221F1E" stroke-width="10" d="M66 122c0-54 24-82 64-82s64 28 64 82"/>
+  <rect x="72" y="62" width="116" height="138" rx="54" fill="#F08FA8"/>
+  <rect x="84" y="80" width="92" height="66" rx="31" fill="#FFF3F5"/>
+  <path fill="none" stroke="#5A1F30" stroke-width="5" stroke-linecap="round" d="M99 110c4-9 15-9 19 0M142 110c4-9 15-9 19 0M112 123c9 9 27 9 36 0"/>
+  <g fill="#221F1E"><rect x="54" y="104" width="24" height="40" rx="11"/><rect x="182" y="104" width="24" height="40" rx="11"/></g>
+  <path fill="none" stroke="#221F1E" stroke-width="5" stroke-linecap="round" d="M66 142c2 14 12 20 30 20"/>
+  <g transform="rotate(-9 130 178)"><rect x="58" y="166" width="144" height="25" fill="#FFCF33"/><text x="130" y="185" text-anchor="middle" font-family="Atkinson Hyperlegible Next,sans-serif" font-weight="700" font-size="18" fill="#221F1E">Preview</text></g>
+</g>
+<g id="gary">
+  <path fill="#fff" d="M146 44V8c5 4 9-4 14 0s9-4 14 0v36Z"/><path stroke="#9FB4B3" stroke-width="3" d="M152 20h16M152 29h11"/>
+  <path fill="#3F9560" d="M76 96h108l24 104H52Z"/>
+  <rect x="82" y="38" width="96" height="66" rx="12" fill="#2E7A4C"/>
+  <rect x="91" y="47" width="78" height="48" rx="7" fill="#0F2E1D"/>
+  <path fill="none" stroke="#A8F0C0" stroke-width="5" stroke-linecap="round" d="M106 60l10 6-10 6M154 60l-10 6 10 6M120 83h20"/>
+  <g fill="#F3E9D2"><rect x="88" y="114" width="18" height="14" rx="3"/><rect x="113" y="114" width="18" height="14" rx="3"/><rect x="138" y="114" width="18" height="14" rx="3"/><rect x="84" y="136" width="18" height="14" rx="3"/><rect x="110" y="136" width="18" height="14" rx="3"/><rect x="136" y="136" width="18" height="14" rx="3"/></g>
+  <rect x="70" y="164" width="120" height="24" rx="5" fill="#2E7A4C"/><circle cx="130" cy="176" r="5" fill="#F3E9D2"/>
+  <path fill="#F0642B" d="M168 156c-8-6-7-16 0-24 1 6 5 8 8 6 0-7 3-12 8-15-1 10 8 14 7 24-1 9-14 14-23 9Z"/>
+</g>
+<g id="nigel">
+  <rect x="82" y="4" width="96" height="196" rx="12" fill="#7C2F45"/>
+  <path stroke="#5E2032" stroke-width="5" stroke-linecap="round" d="M98 18h64M98 28h64"/>
+  <rect x="92" y="40" width="76" height="70" rx="10" fill="#F5E9DC"/>
+  <circle cx="112" cy="68" r="5" fill="#221F1E"/><circle cx="147" cy="67" r="14" fill="#fff" stroke="#D9A441" stroke-width="4.500"/><circle cx="147" cy="68" r="5" fill="#221F1E"/>
+  <path fill="none" stroke="#D9A441" stroke-width="3" d="M159 76c7 12 7 28 2 42"/><path stroke="#221F1E" stroke-width="4" stroke-linecap="round" d="M104 54l14 3M138 47l18-4"/>
+  <path fill="#221F1E" d="M129 90c6-8 20-7 27 2-9 5-20 4-27-1-7 5-18 6-27 1 7-9 21-10 27-2Z"/>
+  <g><rect x="92" y="122" width="13" height="64" fill="#FFCF33"/><rect x="107" y="128" width="11" height="58" fill="#CFE8E4"/><rect x="120" y="120" width="15" height="66" fill="#F0642B"/><rect x="137" y="126" width="11" height="60" fill="#F5E9DC"/><rect x="150" y="122" width="16" height="64" fill="#3D4C6E"/></g>
+</g>
+<g id="susan">
+  <rect x="52" y="54" width="156" height="120" rx="14" fill="#DDD0B0"/>
+  <rect x="70" y="70" width="120" height="84" rx="14" fill="#1D3F38"/>
+  <g fill="none" stroke="#C4EED3" stroke-width="4"><circle cx="108" cy="106" r="16"/><circle cx="152" cy="106" r="16"/><path d="M124 105c4-3 8-3 12 0"/></g>
+  <g fill="#C4EED3"><circle cx="108" cy="107" r="4.500"/><circle cx="152" cy="107" r="4.500"/></g>
+  <path stroke="#C4EED3" stroke-width="4" stroke-linecap="round" d="M119 138h22"/>
+  <rect x="44" y="172" width="172" height="28" rx="7" fill="#C9BA92"/><rect x="128" y="183" width="70" height="6" rx="3" fill="#6F6244"/><circle cx="64" cy="186" r="5" fill="#8FD14F"/>
+  <g transform="rotate(8 200 62)"><rect x="180" y="42" width="40" height="40" fill="#FFCF33"/><path stroke="#221F1E" stroke-width="2.500" stroke-linecap="round" d="M187 53h24M187 61h26M187 69h16"/></g>
+</g>
+
+<!-- 300 x 230 -->
+<g id="chip">
+  <rect x="4" y="4" width="292" height="186" rx="16" fill="#221F1E"/><rect x="15" y="15" width="270" height="164" rx="8" fill="#2F5FD0"/>
+  <path fill="#fff" d="M92 74c0-9 6-15 14-15s14 6 14 15-6 15-14 15-14-6-14-15ZM180 74c0-9 6-15 14-15s14 6 14 15-6 15-14 15-14-6-14-15Z"/>
+  <g fill="#221F1E"><circle cx="108" cy="75" r="6"/><circle cx="196" cy="75" r="6"/></g>
+  <path fill="#fff" d="M100 108h100c-3 28-22 42-50 42s-47-14-50-42Z"/><path stroke="#C9D6F5" stroke-width="3" d="M125 108v35M150 108v42M175 108v35"/>
+  <path fill="#fff" d="M214 96l4 11 11 4-11 4-4 11-4-11-11-4 11-4Z"/>
+  <path fill="#C8321F" d="M138 190h24l-5 12 9 22-16 6-16-6 9-22Z"/>
+</g>
+
+<!-- Tools -->
+<g id="crate"><!-- 100 x 74 -->
+  <rect width="100" height="74" rx="5" fill="#C99A5B"/><path fill="#B08147" d="M0 20h100v6H0zM0 48h100v6H0z"/><path fill="#E7C994" d="M41 0h18v74H41z"/>
+</g>
+<g id="scale"><!-- 200 x 190 -->
+  <rect x="16" y="92" width="168" height="14" rx="7" fill="#F4F7F6"/><rect x="88" y="104" width="24" height="18" fill="#9FB4B3"/>
+  <path fill="#F0642B" d="M48 120h104c10 0 16 6 18 16l6 34c1 8-4 14-12 14H36c-8 0-13-6-12-14l6-34c2-10 8-16 18-16Z"/>
+  <circle cx="100" cy="151" r="27" fill="#fff"/><path stroke="#221F1E" stroke-width="2.500" d="M100 128v6M77 151h6M117 151h6M84 135l4 4M116 135l-4 4"/>
+  <path stroke="#C8321F" stroke-width="4" stroke-linecap="round" d="M100 151 88 135"/><circle cx="100" cy="151" r="4.500" fill="#221F1E"/>
+</g>
+<g id="tub"><!-- 220 x 160 -->
+  <g transform="translate(70 4) scale(.7)"><use href="#duck"/></g>
+  <path fill="#6FC3CB" d="M22 66c12-7 22 5 35 0s22 5 35 0 22 5 35 0 22 5 35 0 24 4 36 0v28H22Z"/>
+  <path fill="#fff" d="M14 74h192c6 0 10 4 10 9s-4 9-10 9h-6c-2 34-22 54-52 54H72c-30 0-50-20-52-54h-6c-6 0-10-4-10-9s4-9 10-9Z"/><path fill="#CFDDDC" d="M62 146h22l-6 12H58zM136 146h22l4 12h-20z"/>
+</g>
+<g id="phone"><!-- 180 x 140 -->
+  <path fill="#F3E9D2" d="M38 52h104l22 68c3 10-3 18-13 18H29c-10 0-16-8-13-18Z"/>
+  <path fill="#DCCBA4" d="M8 24C32 3 148 3 172 24c8 8 8 26 4 34-2 4-6 6-10 5l-26-6c-4-1-6-4-6-8V38c-28-7-60-7-88 0v11c0 4-2 7-6 8l-26 6c-4 1-8-1-10-5-4-8-4-26 4-34Z"/>
+  <g fill="#4A4232"><circle cx="68" cy="74" r="7"/><circle cx="90" cy="74" r="7"/><circle cx="112" cy="74" r="7"/><circle cx="66" cy="95" r="7"/><circle cx="90" cy="95" r="7"/><circle cx="114" cy="95" r="7"/><circle cx="64" cy="117" r="7"/><circle cx="90" cy="117" r="7"/><circle cx="116" cy="117" r="7"/></g>
+</g>
+<g id="lens"><!-- 140 x 140 -->
+  <path stroke="#8A5A34" stroke-width="18" stroke-linecap="round" d="M90 90l36 36"/>
+  <circle cx="56" cy="56" r="44" fill="#E6F6F8" stroke="#FFCF33" stroke-width="11"/><path fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" d="M34 51c3-10 10-16 20-18"/>
+</g>
+<g id="receipts"><!-- 140 x 170 -->
+  <ellipse cx="70" cy="156" rx="50" ry="12" fill="#8A5A34"/><path stroke="#CFDDDC" stroke-width="6" stroke-linecap="round" d="M70 152V10"/>
+  <g fill="#fff"><path d="M28 96l80-10 5 40-80 10Z"/><path fill="#F3F0E6" d="M26 72l84 6-3 38-84-6Z"/><path d="M32 46l80-6 3 42-80 6Z"/></g>
+  <path stroke="#9FB4B3" stroke-width="4" stroke-linecap="round" d="M44 57l42-3M45 68l52-4"/><path stroke="#CFDDDC" stroke-width="6" stroke-linecap="round" d="M70 60V10"/>
+</g>
+<g id="cards"><!-- 180 x 130 -->
+  <g><path fill="#fff" d="M34 14h104v60H34z"/><path fill="#F3E9D2" d="M42 26h104v50H42z"/><path stroke="#C8321F" stroke-width="3" d="M52 40h84"/><path stroke="#9FB4B3" stroke-width="3" d="M52 50h84M52 60h60"/></g>
+  <rect x="8" y="62" width="164" height="62" rx="7" fill="#8A5A34"/><rect x="18" y="72" width="144" height="42" rx="4" fill="#A06C42"/><rect x="60" y="80" width="60" height="18" rx="2" fill="#F3E9D2"/><path fill="none" stroke="#D9A441" stroke-width="6" stroke-linecap="round" d="M78 106c4 6 20 6 24 0"/>
+</g>
+<g id="camera"><!-- 170 x 150 -->
+  <rect x="6" y="6" width="158" height="112" rx="14" fill="#3A3F47"/><rect x="18" y="18" width="116" height="88" rx="8" fill="#A9C9C2"/>
+  <path fill="#7FA59D" d="M18 82h116v24H18z"/><path fill="#3A3F47" d="M48 56h22v40H48zM92 64h28v32H92z" opacity=".55"/><circle cx="148" cy="34" r="7" fill="#C8321F"/><circle cx="148" cy="58" r="6" fill="#8C939E"/><circle cx="148" cy="78" r="6" fill="#8C939E"/>
+  <path fill="#2A2F3A" d="M52 118h66l10 22H42Z"/>
+</g>
+<g id="bench"><!-- 180 x 150 -->
+  <path fill="#5C6B8A" d="M20 60h140c8 0 12 5 13 12l5 62c0 8-4 12-11 12H13c-7 0-11-4-11-12l5-62c1-7 5-12 13-12Z"/>
+  <path fill="#A8261A" d="M50 62h80v16c0 8-18 13-40 13s-40-5-40-13Z"/><ellipse cx="90" cy="60" rx="40" ry="14" fill="#E0452F"/><ellipse cx="82" cy="55" rx="18" ry="5" fill="#F28C7B"/>
+  <rect x="28" y="106" width="124" height="26" rx="5" fill="#F3E9D2"/><text x="90" y="126" text-anchor="middle" font-family="Atkinson Hyperlegible Next,sans-serif" font-weight="700" font-size="19" fill="#221F1E">Run tests</text>
+</g>
+<g id="stamp"><!-- 120 x 132. The c variable sets the ink colour. -->
+  <path fill="#9A673E" d="M60 4c18 0 29 12 29 27 0 14-10 21-12 35l-2 24H45l-2-24C41 52 31 45 31 31 31 16 42 4 60 4Z"/><path fill="#B98254" d="M50 13c-9 4-12 12-10 21" stroke="#B98254" stroke-width="5" stroke-linecap="round"/>
+  <path fill="#6E4526" d="M24 88h72c6 0 10 4 10 10v14H14V98c0-6 4-10 10-10Z"/><rect x="9" y="112" width="102" height="17" rx="4" fill="var(--c,#1A7F45)"/>
+</g>
+
+<!-- More goose parts, in the same 230 x 250 frame. Hats sit on goose-head; move them by (-16 10) for goose-honk. -->
+<g id="goose-stare">
+  <path fill="none" stroke="#221F1E" stroke-width="28" stroke-linecap="round" d="M90 136C62 108 64 72 80 46"/>
+  <path fill="#221F1E" d="M46 41c0-18 15-30 34-30s34 12 34 30c0 17-15 28-34 28S46 58 46 41Z"/>
+  <path fill="#F7F4EC" d="M48 47c1-7 5-10 11-11 2 11 7 20 15 32-13 0-25-9-26-21ZM112 47c-1-7-5-10-11-11-2 11-7 20-15 32 13 0 25-9 26-21Z"/>
+  <path fill="#4A4340" d="M69 47c2-6 20-6 22 0l5 11c1 6-7 9-16 9s-17-3-16-9Z"/><path stroke="#221F1E" stroke-width="3" stroke-linecap="round" d="M75 53l1 3M85 53l-1 3"/>
+  <g fill="#F7F4EC"><circle cx="65" cy="33" r="7"/><circle cx="95" cy="33" r="7"/></g><g fill="#221F1E"><circle cx="66" cy="34" r="3.400"/><circle cx="94" cy="34" r="3.400"/></g>
+  <path stroke="#221F1E" stroke-width="6" stroke-linecap="round" d="M55 23l19 5M105 23l-19 5"/>
+</g>
+<g id="goose-asleep">
+  <path fill="none" stroke="#221F1E" stroke-width="28" stroke-linecap="round" d="M88 142C62 112 74 82 108 88"/>
+  <path fill="#221F1E" d="M92 94c0-16 13-26 30-26 18 0 30 10 30 25s-12 24-30 24c-17 0-30-8-30-23ZM146 86l30 14c4 2 2 7-2 7l-32-2Z"/>
+  <path fill="#F7F4EC" d="M112 114c-5-11-3-22 7-29 9 2 14 9 12 18-3 8-10 12-19 11Z"/>
+  <path fill="none" stroke="#F7F4EC" stroke-width="4" stroke-linecap="round" d="M130 88c3 4 9 4 12 0"/>
+</g>
+<g id="hat-count"><!-- a party hat -->
+  <path fill="#F0642B" d="M58 23 92-40l22 55C98 24 76 28 58 23Z"/><path fill="#FFCF33" d="M69 3 78-14l24 1 6 14C96 6 82 7 69 3Z"/>
+  <circle cx="92" cy="-41" r="9" fill="#fff"/>
+</g>
+<g id="hat-quality"><!-- armbands -->
+  <path fill="#F0642B" d="M116 108c9-8 27-8 35 0 6 17 6 40 0 58-8 8-26 8-35 0-6-18-6-41 0-58Z"/>
+  <path fill="none" stroke="#FFCF33" stroke-width="7" d="M126 103c-5 20-5 48 0 68M142 103c5 20 5 48 0 68"/>
+  <path fill="#F0642B" d="M176 113c7-6 18-5 23 2 3 12 2 28-4 40-6 5-15 5-20 0-4-13-4-29 1-42Z"/><path fill="none" stroke="#FFCF33" stroke-width="6" d="M186 110c-2 15-2 33-2 48"/>
+</g>
+<g id="hat-people"><!-- a headset -->
+  <path fill="none" stroke="#F08FA8" stroke-width="9" stroke-linecap="round" d="M55 26C62-4 106-4 107 34"/>
+  <path fill="none" stroke="#F08FA8" stroke-width="5" stroke-linecap="round" d="M103 52c-6 20-32 26-55 17"/><circle cx="46" cy="68" r="6.500" fill="#5A1F30"/>
+  <circle cx="104" cy="42" r="14" fill="#F08FA8"/><circle cx="104" cy="42" r="7" fill="#FFF3F5"/>
+</g>
+<g id="hat-people-front">
+  <path fill="none" stroke="#F08FA8" stroke-width="9" stroke-linecap="round" d="M45 36C48-8 112-8 115 36"/>
+  <path fill="none" stroke="#F08FA8" stroke-width="5" stroke-linecap="round" d="M114 50c-2 16-16 25-28 24"/><circle cx="84" cy="74" r="6" fill="#5A1F30"/>
+  <g fill="#F08FA8"><rect x="35" y="26" width="17" height="30" rx="8"/><rect x="108" y="26" width="17" height="30" rx="8"/></g>
+</g>
+<g id="hat-boast"><!-- sunglasses -->
+  <path stroke="#fff" stroke-width="4" stroke-linecap="round" d="M88 29l22 4"/><path fill="#0B0C0F" stroke="#fff" stroke-width="3.500" stroke-linejoin="round" d="M48 23h42l-3 14c-2 9-9 13-18 12-11-1-18-10-21-26Z"/>
+  <path stroke="#fff" stroke-width="4" stroke-linecap="round" d="M58 30l7 11"/>
+</g>
+<g id="hat-boast-front">
+  <path fill="#0B0C0F" stroke="#fff" stroke-width="3.500" stroke-linejoin="round" d="M46 24h31v11c0 9-6 14-15 14s-16-6-16-16ZM83 24h31v9c0 10-7 16-16 16s-15-5-15-14Z"/>
+  <path stroke="#fff" stroke-width="4" stroke-linecap="round" d="M77 28h6M54 30l6 10M91 30l6 10"/>
+</g>
+<g id="hat-money"><!-- a visor -->
+  <path fill="#3F9560" d="M54 24C38 22 18 28 6 41c16 6 36 5 52-3Z"/><path fill="#2E7A4C" d="M50 24C62 8 98 6 112 22l1 12C98 21 66 23 53 39Z"/>
+</g>
+<g id="hat-money-front"><path fill="#3F9560" d="M46 24c10-6 58-6 68 0 8 5 12 12 13 19-28-9-66-9-94 0 1-7 5-14 13-19Z"/><path fill="#2E7A4C" d="M46 26C50 6 110 6 114 26c-20-6-48-6-68 0Z"/></g>
+<g id="hat-source"><!-- a monocle -->
+  <path fill="none" stroke="#D9A441" stroke-width="3.500" d="M83 44c12 14 14 34 6 54"/><circle cx="71" cy="34" r="14" fill="none" stroke="#D9A441" stroke-width="5.500"/>
+</g>
+<g id="hat-source-front"><path fill="none" stroke="#D9A441" stroke-width="3.500" d="M107 42c8 16 4 36-8 52"/><circle cx="95" cy="33" r="14" fill="none" stroke="#D9A441" stroke-width="5.500"/></g>
+<g id="hat-place"><!-- a blue blazer. Goes under the head. -->
+  <path fill="#3D5FA8" d="M62 146c0-34 34-53 74-51 33 2 62 15 75 29-1 34-39 75-83 75-41 0-66-22-66-53Z"/>
+  <path fill="#2B457F" d="M104 126c28-15 76-13 107 6-15 28-52 43-81 36-21-5-34-27-26-42Z"/><path fill="#fff" d="M194 126c7 1 12 3 17 6-4 8-10 15-17 21-4-8-4-18 0-27Z"/>
+  <path fill="#fff" d="M63 138c4-20 17-34 35-40l8 34-20 52C70 174 61 158 63 138Z"/><path fill="#C8321F" d="M78 142h17l-3 9 8 30c-3 5-8 8-13 9-6-4-11-9-14-15l8-24Z"/>
+  <path fill="#2B457F" d="M99 98l20 6-9 36-24 47-4-3 20-50Z"/><circle cx="122" cy="183" r="5" fill="#FFCF33"/>
+</g>
+<g id="hat-code"><!-- a hard hat -->
+  <path fill="#FFCF33" d="M49 27C48 3 64-11 84-11s34 14 33 37Z"/><path fill="none" stroke="#EDB200" stroke-width="7" stroke-linecap="round" d="M84-9c5 9 6 21 5 33"/>
+  <path fill="#EDB200" d="M32 29c14-9 72-11 88-4 3 2 3 7-1 8-22-3-62-1-84 5-5 1-8-6-3-9Z"/>
+</g>
+<g id="lanyard">
+  <path fill="none" stroke="#F0642B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M54 92c8 9 24 8 30-1M57 95l15 54 10-55"/>
+  <rect x="55" y="147" width="36" height="46" rx="5" fill="#fff"/><path fill="#F0642B" d="M55 152c0-3 2-5 5-5h26c3 0 5 2 5 5v6H55Z"/><circle cx="73" cy="171" r="7" fill="#221F1E"/><path stroke="#9FB4B3" stroke-width="3.500" stroke-linecap="round" d="M63 185h20"/>
+</g>
+
+<g id="susan2">
+  <rect x="52" y="54" width="156" height="120" rx="14" fill="#DDD0B0"/>
+  <rect x="70" y="70" width="120" height="84" rx="14" fill="#1D3F38"/>
+  <g fill="none" stroke="#C4EED3" stroke-width="4" stroke-linejoin="round"><path d="M90 92h36v26H90ZM134 92h36v26h-36ZM126 101h8"/></g>
+  <g fill="#C4EED3"><circle cx="110" cy="106" r="4.500"/><circle cx="154" cy="106" r="4.500"/></g>
+  <path fill="none" stroke="#C4EED3" stroke-width="4" stroke-linecap="round" d="M116 137c10 3 20 2 30-3"/>
+  <rect x="44" y="172" width="172" height="28" rx="7" fill="#C9BA92"/><rect x="128" y="183" width="70" height="6" rx="3" fill="#6F6244"/><circle cx="64" cy="186" r="5" fill="#8FD14F"/>
+  <g transform="rotate(-9 80 58)"><rect x="42" y="42" width="66" height="34" rx="9" fill="#F0642B"/><text x="75" y="67" text-anchor="middle" font-family="Atkinson Hyperlegible Next,sans-serif" font-weight="700" font-size="24" fill="#fff">2.0</text></g>
+</g>
+
+<!-- Things on the desk, 100 x 100 each -->
+<g id="item-kettle">
+  <path fill="none" stroke="#2A2F3A" stroke-width="9" stroke-linecap="round" d="M28 36C28 4 78 4 78 36"/><path fill="#5C6B8A" d="M20 92c-4-30 4-56 33-56s37 26 33 56Z"/><path fill="#5C6B8A" d="M80 58l18-14v10L84 78Z"/>
+  <path fill="#7E8DAD" d="M30 84c-2-20 3-34 13-40-4 12-5 26-3 40Z"/><rect x="38" y="28" width="30" height="10" rx="5" fill="#2A2F3A"/><rect x="14" y="88" width="78" height="9" rx="4.500" fill="#2A2F3A"/>
+</g>
+<g id="item-bread">
+  <path fill="#C99A5B" d="M18 30h64l6 58c0 6-4 9-9 9H21c-5 0-9-3-9-9Z"/><path fill="#E7C994" d="M24 34c-8-2-10-22 6-24 4-8 18-8 22 0 5-7 18-6 21 2 14 1 14 20 5 22Z"/><path fill="#B08147" d="M18 30h64l1 9H17Z"/>
+  <path fill="#F3E9D2" d="M30 52h40v28H30z"/><path fill="none" stroke="#B08147" stroke-width="4" stroke-linecap="round" d="M38 62h24M38 70h16"/>
+</g>
+<g id="item-speeddial">
+  <rect x="10" y="26" width="80" height="70" rx="11" fill="#DCCBA4"/><circle cx="50" cy="58" r="23" fill="#A8261A"/><circle cx="50" cy="53" r="23" fill="#E0452F"/><path fill="#fff" d="M41 44c3-3 6-2 8 2l1 4-3 3c1 3 4 6 7 7l3-3 4 2c4 2 4 5 1 8-9 6-29-14-21-23Z"/><rect x="26" y="84" width="48" height="6" rx="3" fill="#4A4232"/>
+</g>
+<g id="item-notebook">
+  <rect x="18" y="8" width="66" height="86" rx="7" fill="#7C2F45"/><rect x="28" y="8" width="56" height="86" rx="5" fill="#9A4159"/><rect x="38" y="24" width="36" height="20" rx="3" fill="#F5E9DC"/><path stroke="#7C2F45" stroke-width="3" stroke-linecap="round" d="M44 31h24M44 37h14"/>
+  <g fill="#CFDDDC"><rect x="10" y="18" width="18" height="6" rx="3"/><rect x="10" y="36" width="18" height="6" rx="3"/><rect x="10" y="54" width="18" height="6" rx="3"/><rect x="10" y="72" width="18" height="6" rx="3"/></g>
+  <path fill="#FFCF33" d="M88 30l8 4-22 52-10 8 2-12Z"/><path fill="#221F1E" d="M66 88l5 2-7 4Z"/>
+</g>
+<g id="item-doorbell">
+  <rect x="6" y="22" width="24" height="56" rx="5" fill="#D9A441"/><rect x="70" y="30" width="24" height="40" rx="5" fill="#D9A441"/><g fill="#8A5A34"><circle cx="18" cy="32" r="4"/><circle cx="18" cy="68" r="4"/><circle cx="82" cy="40" r="3.500"/><circle cx="82" cy="60" r="3.500"/></g>
+  <g fill="none" stroke="#CFDDDC" stroke-width="6"><ellipse cx="33" cy="54" rx="9" ry="7"/><ellipse cx="45" cy="60" rx="9" ry="7"/><ellipse cx="58" cy="60" rx="9" ry="7"/><ellipse cx="70" cy="53" rx="9" ry="7"/></g>
+</g>
+<g id="item-fastcamera">
+  <path fill="#5C6B8A" d="M12 40h76c5 0 8 4 9 8l3 40c0 6-3 9-8 9H8c-5 0-8-3-8-9l3-40c1-4 4-8 9-8Z"/><rect x="18" y="26" width="64" height="44" rx="10" fill="#2A2F3A"/><rect x="18" y="20" width="64" height="42" rx="10" fill="#3A3F47"/><path fill="#fff" d="M32 29l18 12-18 12ZM51 29l18 12-18 12Z"/>
+</g>
+<g id="item-lamp">
+  <path fill="none" stroke="#2A2F3A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" d="M34 88 20 52l36-28"/><path fill="#FFE79A" d="M52 46l40-4 6 30-44 6Z"/><path fill="#F0642B" d="M48 14c14-8 32 0 37 14l7 14-42 9-5-15c-3-9-3-17 3-22Z"/><rect x="10" y="86" width="50" height="10" rx="5" fill="#2A2F3A"/>
+</g>
+<g id="item-whistle">
+  <path fill="none" stroke="#F0642B" stroke-width="6" stroke-linecap="round" d="M76 40C98 16 60-4 40 10 26 20 20 30 22 40"/><path fill="#D9A441" d="M6 38h64c18 0 28 12 28 28S86 95 70 95 43 84 42 68L6 60Z"/><circle cx="70" cy="66" r="13" fill="#8A5A34"/><rect x="28" y="38" width="16" height="12" fill="#8A5A34"/>
+</g>
+
+<g id="hand"><!-- 80 x 110, pointing up -->
+  <rect x="26" y="2" width="20" height="66" rx="10" fill="#fff"/><path fill="#fff" d="M22 50h44c7 0 11 5 11 12v10c0 14-9 23-23 23H40c-9 0-15-4-20-12L4 60c-3-6 5-11 10-7l12 12Z"/>
+  <path stroke="#CFDDDC" stroke-width="4" stroke-linecap="round" d="M47 52v16M58 53v15M68 55v12"/><rect x="22" y="93" width="44" height="16" rx="4" fill="#3D4C6E"/>
+</g>
+<g id="sticker"><!-- 60 x 60 -->
+  <path fill="#D9A441" d="M30 0l7 5 8-2 4 7 8 2v9l6 6-4 8 3 8-7 5-1 9-9 1-5 7-8-3-8 4-6-6-9 1-3-8-8-4 2-8-5-7 5-7-1-9 8-4 2-8 9 1Z"/><path fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M18 31l8 9 16-19"/>
+</g>
+<g id="pin"><!-- 30 x 36 --><path stroke="#9FB4B3" stroke-width="4" stroke-linecap="round" d="M15 22v12"/><circle cx="15" cy="13" r="12" fill="#F0642B"/><circle cx="11" cy="9" r="3.500" fill="#F7B193"/></g>
+</defs></svg>

@@ -1,0 +1,35 @@
+import type { Kind } from '../engine/content';
+import { GooseArt } from './GooseArt';
+
+type Props = {
+  readonly state: 'shut' | 'open' | 'chained';
+  /** Who's trying to get in, when the chain is on. */
+  readonly visitor?: Kind | undefined;
+  readonly onTap?: (() => void) | undefined;
+};
+
+export function Door({ state, visitor, onTap }: Props) {
+  return (
+    <>
+      <div className="door" data-state={state}>
+        <div className="outside" />
+        {visitor && <GooseArt className="visitor" kind={visitor} />}
+        <div className="leaf"><p className="glass">Way out</p><span className="knob" /></div>
+        {state === 'chained' && <span className="chain" />}
+      </div>
+      {onTap && <button className="door-hit" onClick={onTap} aria-label="Way out. Go home early." />}
+    </>
+  );
+}
+
+export function StoreroomDoor({ state, onTap }: { readonly state: 'shut' | 'open'; readonly onTap: (() => void) | undefined }) {
+  return (
+    <>
+      <div className="storeroom" data-state={state} data-knocking={onTap ? '' : undefined}>
+        <div className="inside" />
+        <div className="leaf"><p>Storeroom</p><span className="knob" /></div>
+      </div>
+      {onTap && <button className="storeroom-hit" onClick={onTap} aria-label="The storeroom door. Something is knocking." />}
+    </>
+  );
+}

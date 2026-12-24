@@ -1,0 +1,91 @@
+import { useEffect, useRef } from 'react';
+import type { Kind } from '../engine/content';
+import { playSound } from '../sound/player';
+import { cssVars } from '../ui/Art';
+import type { Bird } from './useFlock';
+import { GooseArt, type Pose } from './GooseArt';
+
+type Props = {
+  readonly birds: readonly Bird[];
+  /** Busy sitting on something, so not on the floor. */
+  readonly seated: ReadonlySet<number>;
+  readonly lanyard: number | null;
+  readonly staring: boolean;
+  /** The newest goose has something to say. */
+  readonly speaker: { readonly id: number; readonly says: string; readonly pose: Pose } | null;
+  readonly onTap: (id: number) => void;
+};
+
+/** The geese on the floor. The ones on the clock, in the bath and so on are drawn where they are. */
+export function Flock({ birds, seated, lanyard, staring, speaker, onTap }: Props) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    for (const animation of ref.current?.getAnimations({ subtree: true }) ?? []) {
+      if (staring) animation.pause();
+      else animation.play();
+    }
+  }, [staring]);
+
+  const floor = birds.filter((bird) => !seated.has(bird.id) && !bird.post);
+  return (
+    <div className="flock" ref={ref} style={cssVars({ '--count': floor.length })}>
+      {floor.map((bird, i) => {
+        const speaking = speaker?.id === bird.id ? speaker : null;
+        return (
+          <div
+            key={bird.id} className="bird" data-going={bird.going || undefined} data-right={bird.x > 50 || undefined} style={{ ...cssVars({ '--x': bird.x, '--ms': `${bird.ms}ms` }), zIndex: i % 2 }}
+            onPointerDown={() => onTap(bird.id)}
+            onTransitionRun={(event) => { event.currentTarget.dataset['walking'] = ''; }}
+            onTransitionEnd={(event) => { delete event.currentTarget.dataset['walking']; }}
+          >
+            {speaking && <p className="honk-text">{speaking.says}</p>}
+            <div className="turn" data-flip={bird.flip || undefined}>
+              <GooseArt kind={bird.kind} pose={staring ? 'stare' : (speaking?.pose ?? bird.pose)} paper={bird.paper} headset={bird.headset} lanyard={lanyard === bird.id} />
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Caught. It looks at the player from behind the chair, then leaves by the door. */
+export function CaughtGoose({ kind, leaving }: { readonly kind: Kind; readonly leaving: boolean }) {
+  return (
+    <div className="caught-goose" data-leaving={leaving || undefined}>
+      <div className="turn" data-flip={leaving || undefined}><GooseArt kind={kind} pose={leaving ? 'side' : 'stare'} /></div>
+    </div>
+  );
+}
+
+/** Not a goose, officially. It follows the pointer, slowly. */
+export function Gosling() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const follow = (event: PointerEvent) => {
+      const gosling = ref.current;
+      const wall = gosling?.parentElement?.getBoundingClientRect();
+      if (!gosling || !wall) return;
+      const x = Math.min(96, Math.max(4, ((event.clientX - wall.left) / wall.width) * 100));
+      const before = Number(gosling.style.getPropertyValue('--x'));
+      if (Math.abs(x - before) < 3) return;
+      gosling.dataset['flip'] = String(x > before);
+      gosling.style.setProperty('--x', x.toFixed(1));
+    };
+    addEventListener('pointermove', follow);
+    addEventListener('pointerdown', follow);
+    return () => {
+      removeEventListener('pointermove', follow);
+      removeEventListener('pointerdown', follow);
+    };
+  }, []);
+  return (
+    <div
+      className="gosling" ref={ref} data-flip="false" style={cssVars({ '--x': 60 })} onPointerDown={() => playSound('gosling')}
+      onTransitionRun={(event) => { event.currentTarget.dataset['walking'] = ''; }}
+      onTransitionEnd={(event) => { delete event.currentTarget.dataset['walking']; }}
+    >
+      <div className="turn"><GooseArt kind={null} /></div>
+    </div>
+  );
+}

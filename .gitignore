@@ -1,0 +1,12 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+.DS_Store
+.codegraph
+.serena/
+.omo/
+
+# Notes for whoever builds this. Not part of the game.
+PRD.md
+docs/

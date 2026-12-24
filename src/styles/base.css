@@ -1,0 +1,78 @@
+/* Latin only. The packages carry other alphabets, which this game doesn't use. */
+@font-face {
+  font-family: 'Besley';
+  src: url('@fontsource-variable/besley/files/besley-latin-wght-normal.woff2') format('woff2');
+  font-weight: 400 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  src: url('@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible Mono';
+  src: url('@fontsource-variable/atkinson-hyperlegible-mono/files/atkinson-hyperlegible-mono-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+:root {
+  --tile: #cfe8e4; --grout: #eef8f6; --dado: #8fc9c3;
+  --desk: #17494d; --desk-edge: #2a6a6e; --desk-text: #b9dad6;
+  --duck: #ffcf33; --beak: #f0642b; --ink: #221f1e; --paper: #fff; --claim: #edf5f4;
+  --lgtm: #1a7f45; --back: #c8321f; --grey: #55615f; --line: #c3d3d1;
+  --sign: Besley, Georgia, serif;
+  --text-font: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  --mono: 'Atkinson Hyperlegible Mono', ui-monospace, monospace;
+  --text: 1;
+  /* One design pixel of the 1440 x 900 mock-up. */
+  --u: clamp(.62px, min(100vw / 1440, 100dvh / 900), 1.7px);
+  --body: calc(var(--text) * clamp(16px, 19 * var(--u), 30px));
+  --overshoot: cubic-bezier(.3, 1.5, .5, 1);
+}
+:root[data-layout='mid'] { --u: clamp(.6px, min(100vw / 1040, 100dvh / 900), 1.1px); --body: calc(var(--text) * 17px); }
+:root[data-layout='phone'] { --u: clamp(.8px, 100vw / 390, 1.3px); --body: calc(var(--text) * 17px); }
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html, body, #root { height: 100%; }
+body { margin: 0; background: var(--desk); color: var(--ink); font: 400 var(--body) / 1.35 var(--text-font); overflow-x: hidden; }
+h1, h2, h3, p, ol, ul, dl, dd, figure { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+button, input, select { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+button[aria-disabled='true'], button:disabled { cursor: default; }
+svg { display: block; }
+.art { overflow: visible; }
+
+:focus { outline: none; }
+/* Shown from the first key press on. The game moves focus itself, and that shouldn't draw rings for people using a mouse. */
+:root[data-keys] :focus-visible { outline: 4px solid var(--beak); outline-offset: 3px; border-radius: 6px; }
+
+.out-loud { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* A key to press, shown once somebody uses the keyboard. */
+.key { display: none; }
+:root[data-keys] .key { display: inline-grid; place-items: center; min-width: 1.6em; height: 1.6em; padding: 0 .35em; border-radius: 5px; background: var(--ink); color: #fff; font: 600 calc(var(--text) * 14px) / 1 var(--mono); }
+
+.button {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5em; min-height: 48px; padding: .55em 1.2em;
+  background: var(--duck); color: var(--ink); border-radius: 9px; font-weight: 700; text-align: center; text-decoration: none; line-height: 1.2;
+}
+.button:hover { background: #ffd95c; }
+.button:active { transform: translateY(2px); }
+.button.plain { background: var(--claim); }
+.button.plain:hover { background: #dcebe9; }
+.button[aria-disabled='true'] { background: #dfe7e6; color: var(--grey); transform: none; }
+.link { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 2px; min-height: 44px; display: inline-flex; align-items: center; }
+
+.wall-tiles {
+  background:
+    linear-gradient(var(--grout) 3px, transparent 3px) 0 0 / var(--tile-size) var(--tile-size),
+    linear-gradient(90deg, var(--grout) 3px, transparent 3px) 0 0 / var(--tile-size) var(--tile-size),
+    linear-gradient(transparent calc(100% - var(--dado-height)), var(--dado) 0), var(--tile);
+  --tile-size: calc(72 * var(--u)); --dado-height: calc(75 * var(--u));
+}
+:root[data-layout='phone'] .wall-tiles { --tile-size: 48px; --dado-height: 75px; }

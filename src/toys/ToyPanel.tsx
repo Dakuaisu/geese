@@ -1,0 +1,39 @@
+import { useEffect, type ComponentType } from 'react';
+import { tools, type ToolId } from '../engine/content';
+import { onDesk, price } from '../engine';
+import type { Session } from '../play/session';
+import type { Stage } from '../play/stage';
+import { Scale } from './Scale';
+import type { ToyProps } from './toy';
+import { Tub } from './Tub';
+
+const toys: Readonly<Partial<Record<ToolId, ComponentType<ToyProps>>>> = { scale: Scale, tub: Tub };
+
+type Props = { readonly session: Session; readonly stage: Stage; readonly calm: boolean };
+
+export function ToyPanel({ session, stage, calm }: Props) {
+  const { toy, shown } = stage;
+  useEffect(() => {
+    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') session.putBack(); };
+    addEventListener('keydown', escape);
+    return () => removeEventListener('keydown', escape);
+  }, [session]);
+  const job = onDesk(shown);
+  const claim = toy && job?.claims[toy.claim];
+  const result = toy && claim?.checks[toy.tool];
+  if (!toy || !job || !claim || !result) return null;
+  const Toy = toys[toy.tool] ?? Scale;
+  return (
+    <section className="toy-panel" aria-label={tools[toy.tool].name}>
+      <header>
+        <p className="toy-claim">{claim.say}</p>
+        <p className="toy-cost">{tools[toy.tool].name}, {price(shown, toy.tool)} minutes</p>
+      </header>
+      <Toy
+        key={`${toy.claim}${toy.tool}`} claim={claim} text={result.text} byBrenda={result.answeredBy === 'brenda'} who={job.worker}
+        playing={toy.playing} play={session.playToy} finish={session.skip} calm={calm}
+      />
+      {!toy.playing && <button className="put-back" onClick={session.putBack}>Put it back</button>}
+    </section>
+  );
+}

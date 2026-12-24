@@ -1,0 +1,66 @@
+.toy-panel {
+  position: absolute; z-index: 6; inset: calc(-12 * var(--u)) calc(-6 * var(--u)) calc(-12 * var(--u)) calc(-20 * var(--u)); display: flex; flex-direction: column; padding: calc(14 * var(--u)) calc(16 * var(--u));
+  background: var(--desk-edge); color: #fff; border-radius: 12px; animation: open-toy .2s var(--overshoot); transform-origin: 30% 30%;
+}
+.toy-panel header { display: grid; gap: .1em; }
+.toy-claim { font-size: calc(var(--text) * clamp(16px, 20 * var(--u), 30px)); font-weight: 700; line-height: 1.25; }
+.toy-cost { font-size: .88em; color: #d5ebe8; }
+.toy { flex: 1; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; gap: 6px; border-radius: 10px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.toy[data-held] { cursor: grabbing; }
+.toy[data-playing] { cursor: default; }
+.toy-art { width: 100%; height: 100%; overflow: hidden; border-radius: 8px; }
+.toy-art text { font-family: var(--text-font); }
+.toy-hint { padding: .4em 1em; min-height: 44px; display: inline-grid; place-items: center; background: var(--duck); color: var(--ink); border-radius: 9px; font-weight: 700; line-height: 1.2; }
+.toy[data-playing] .toy-hint { visibility: hidden; }
+.put-back { align-self: center; min-height: 44px; padding: 0 1em; font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
+@keyframes open-toy { from { transform: scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
+
+:root[data-layout='mid'] .toy-panel { inset: 0 auto 0 0; width: min(380px, 52vw); }
+:root[data-layout='phone'] .toy-panel { inset: 0; padding: 12px 14px max(10px, env(safe-area-inset-bottom)); border-radius: 0; animation: slide-up .2s ease-out; }
+@keyframes slide-up { from { transform: translateY(60%); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Things that can be picked up follow the finger */
+.load, .tipping { transform: translate(var(--dx), var(--dy)); }
+.toy:not([data-held]):not([data-playing]) .load, .toy:not([data-held]):not([data-playing]) .tipping { transition: transform .2s; }
+
+/* Scale */
+.toy-scale .load { transform: translate(calc(70px + var(--dx)), calc(124px + var(--dy))) rotate(-4deg); }
+.toy-scale:not([data-held]):not([data-playing]) .load { animation: nudge 1.6s ease-in-out infinite; }
+.toy-scale .load[data-on] { animation: drop-on .22s ease-in both, sink-in .5s .2s cubic-bezier(.3, 1.9, .5, 1) both; }
+.plate[data-down] { animation: dip .5s .2s cubic-bezier(.3, 1.9, .5, 1) both; }
+.needle { transform-origin: 170px 226px; transition: transform .62s cubic-bezier(.35, 1.9, .5, 1) .16s; }
+.reading { font: 600 38px var(--mono); fill: #fff; animation: pop-up .2s .3s both var(--overshoot); transform-box: fill-box; transform-origin: 100% 50%; }
+.toy-art .reading { font-family: var(--mono); }
+.holding { transform-box: fill-box; transform-origin: 50% 100%; }
+.holding[data-broken] { animation: crumple .3s .7s ease-in forwards; }
+@keyframes nudge { 0%, 70%, 100% { translate: 0 0; } 80% { translate: 5px -5px; } 90% { translate: -3px 0; } }
+@keyframes drop-on { from { transform: translate(120px, 40px); } to { transform: translate(170px, 128px); } }
+@keyframes sink-in { from { transform: translate(170px, 128px); } to { transform: translate(170px, 140px); } }
+@keyframes dip { to { transform: translateY(12px); } }
+@keyframes crumple { to { transform: scaleY(.45) skewX(12deg); } }
+
+/* Bathtub */
+.toy-tub .tipping { transform: translate(calc(86px + var(--dx)), calc(52px + var(--dy))); }
+.toy-tub:not([data-held]):not([data-playing]) .tipping { animation: nudge 1.6s ease-in-out infinite; }
+.toy-tub .tipping[data-tipped] { animation: tip 1.5s ease-in-out both; }
+.toy-tub .tipping[data-gone] { display: none; }
+.bath-duck { transform: translate(var(--x), var(--y)) rotate(var(--r)); animation: fall-in .85s var(--wait) cubic-bezier(.4, 0, .5, 1) backwards; }
+.bath-duck[data-fate='melts'] { animation: fall-in .7s var(--wait) backwards, vanish .3s 1.15s forwards; transform: translate(170px, 140px); }
+.water { transition: fill .7s .8s; }
+.toy[data-playing] .water[data-stained] { fill: #e6c73a; }
+.toy[data-playing] .water[data-soup] { fill: #b98a55; }
+.ducks.pale { animation: go-pale .6s .8s both; }
+.big-duck { transform: translate(170px, 158px); animation: swell .4s 1.2s var(--overshoot) backwards; }
+.sunk-box { transform: translate(170px, 212px); animation: plunge .9s cubic-bezier(.4, 0, .4, 1) backwards; }
+.sunk-box[data-soup] { animation: plunge .9s cubic-bezier(.4, 0, .4, 1) backwards, dissolve .6s 1s forwards; }
+.bubbles circle { animation: bubble 1s .7s ease-in infinite; }
+.steam path { animation: steam 1.4s ease-in-out infinite alternate; }
+@keyframes tip { 25%, 70% { transform: translate(150px, 34px) rotate(118deg); } to { transform: translate(190px, -80px) rotate(118deg); } }
+@keyframes fall-in { 0% { transform: translate(176px, 52px) rotate(-90deg); opacity: 0; } 8% { opacity: 1; } 50% { transform: translate(var(--x), 156px) rotate(40deg); } 70% { transform: translate(var(--x), 128px) rotate(0deg); } }
+@keyframes vanish { to { opacity: 0; scale: .4; } }
+@keyframes swell { from { transform: translate(170px, 158px) scale(.2); opacity: 0; } }
+@keyframes go-pale { to { filter: grayscale(1) brightness(1.35); } }
+@keyframes plunge { from { transform: translate(120px, 40px) rotate(-10deg); } 45% { transform: translate(170px, 236px) rotate(8deg); } }
+@keyframes dissolve { to { opacity: 0; transform: translate(170px, 232px) scale(1.5, .3); } }
+@keyframes bubble { from { translate: 0 20px; opacity: 1; } to { translate: 0 -46px; opacity: 0; } }
+@keyframes steam { from { translate: 0 4px; opacity: .5; } to { translate: 0 -6px; opacity: 1; } }
