@@ -4,7 +4,7 @@ import { Door } from '../room/Door';
 import { Flock, Gosling } from '../room/Flock';
 import { BackToFront, Unmute } from '../room/Sign';
 import { useFlock } from '../room/useFlock';
-import { go } from '../route';
+import { toFrontDesk } from '../route';
 import { useCalm, useLayout } from '../ui/layout';
 
 const nobody: ReadonlySet<number> = new Set();
@@ -29,12 +29,12 @@ type Props = {
 export function QuietOffice({ geese, gosling = false, sign, seat, canGoBack = true, right, children }: Props) {
   const layout = useLayout();
   const calm = useCalm();
-  const flock = useFlock({ geese, seated: nobody, calm, spots: spots[layout], door: layout === 'phone' ? 92 : 91, middle: 50, posts: [], friday: false });
+  const flock = useFlock({ geese, seated: nobody, calm, spots: spots[layout], door: layout === 'phone' ? 92 : 91, middle: 50, drawn: {}, free: {}, friday: false });
   return (
     <main className="game quiet">
       <section className="wall wall-tiles" aria-label="The office">
         {sign}
-        {canGoBack && <BackToFront onLeave={() => go('')} />}
+        {canGoBack && <BackToFront onLeave={toFrontDesk} />}
         <Unmute />
         <Door state="shut" />
         <Flock birds={flock.birds} seated={nobody} lanyard={geese.length >= MANY_GEESE ? (geese[0]?.id ?? null) : null} staring={false} speaker={null} onTap={flock.honkBack} />

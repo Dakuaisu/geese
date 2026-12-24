@@ -123,7 +123,8 @@
   .clock { left: calc(32px + 176px * var(--text)); top: 52px; width: 104px; }
   .time { left: calc(32px + 176px * var(--text)); top: 162px; width: 104px; }
   .on-clock { left: calc(56px + 176px * var(--text)); top: -2px; width: 54px; }
-  .rule-card { right: auto; left: calc(24px + 176px * var(--text)); top: calc(176px + 28px * var(--text)); width: calc(126px * var(--text)); padding: 18px 10px 10px; font-size: calc(var(--text) * 13.5px); }
+  /* By the door, under whatever the worker says. The storeroom is on the other side. */
+  .rule-card { right: 140px; top: calc(118px * var(--text)); width: calc(126px * var(--text)); padding: 18px 10px 10px; font-size: calc(var(--text) * 13.5px); }
   .worker { left: 54%; width: 240px; margin-left: -120px; bottom: -34px; }
   .chip { width: 230px; margin-left: -115px; }
   .bubble { left: calc(54% + 76px); top: 24px; max-width: 200px; padding: 12px 16px; font-size: calc(var(--text) * 17px); }

@@ -65,15 +65,14 @@ export const fits = (job: Job, slot: Slot, tool: ToolId) =>
 
 const slots: readonly Slot[] = [0, 1, 2];
 
-/** Could any report still in the tray, or on the desk, be checked in the time left? */
-export function canStillCheck(state: State): boolean {
-  const left = minutesLeft(state);
-  const affordable = toolsToday(state).filter((tool) => fullPrice(state, tool) <= left);
-  return state.tray.some((index) => {
-    const job = state.pile[index];
-    return job !== undefined && slots.some((slot) => affordable.some((tool) => fits(job, slot, tool)));
-  });
-}
+/** Is there a report in the tray, or on the desk, that one of these tools could still check? */
+const anyFit = (state: State, among: readonly ToolId[]) => state.tray.some((index) => {
+  const job = state.pile[index];
+  return job !== undefined && slots.some((slot) => among.some((tool) => fits(job, slot, tool)));
+});
+export const canStillCheck = (state: State) => anyFit(state, toolsToday(state).filter((tool) => fullPrice(state, tool) <= minutesLeft(state)));
+/** The same, however long it would take. */
+export const hasUnchecked = (state: State) => anyFit(state, toolsToday(state));
 
 export const provenLies = (job: Job) =>
   job.claims.filter((claim, slot) => claim.lie && job.slips.some((slip) => slip.claim === slot && !slip.answeredBy));
@@ -98,6 +97,6 @@ export function signOffLine(state: State): string {
   const choose = (list: readonly string[]) => list[day % list.length] ?? '';
   if (geese.length >= MANY_GEESE) return choose(signOff.many);
   if (tally.arrived > 0) return choose(signOff.geese);
-  // The first clean line says a goose went home, so it's only used when one did.
-  return tally.wentHome > 0 ? choose(signOff.clean) : (signOff.clean[1] ?? '');
+  // The first clean line says one goose went home, so it's only used when exactly one did.
+  return tally.wentHome === 1 ? choose(signOff.clean) : (signOff.clean[1] ?? '');
 }

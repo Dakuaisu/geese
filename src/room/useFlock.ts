@@ -30,7 +30,10 @@ type Place = {
   readonly spots: readonly number[];
   readonly door: number;
   readonly middle: number;
-  readonly posts: readonly Post[];
+  /** The posts that are on screen. A goose at any other one would be nowhere, so it goes back on the floor. */
+  readonly drawn: Readonly<Partial<Record<Post, boolean>>>;
+  /** The ones a goose can take now. */
+  readonly free: Readonly<Partial<Record<Post, boolean>>>;
   readonly friday: boolean;
 };
 type Watch = Place & {
@@ -39,6 +42,8 @@ type Watch = Place & {
   readonly seated: ReadonlySet<number>;
   readonly calm: boolean;
 };
+
+const allPosts: readonly Post[] = ['clock', 'tub', 'phone', 'tray', 'report'];
 
 const ARRIVES_MS = 2400;
 const LEAVES_MS = 2200;
@@ -127,18 +132,19 @@ export function useFlock(watch: Watch): { readonly birds: readonly Bird[]; at(po
         }
         case 'door': change(id, (bird) => walk(bird, latest.current.door)); back(9000); break;
         case 'clock': case 'tub': case 'phone': case 'tray': case 'report':
-          change(id, (bird) => ({ ...bird, post: doing, pose: doing === 'tray' ? 'asleep' : 'side' }));
+          // Only one fits, and another goose may have got there first.
+          setBirds((all) => (all.some((bird) => bird.post === doing) ? all : all.map((bird) => (bird.id === id ? { ...bird, post: doing, pose: doing === 'tray' ? 'asleep' : 'side' } : bird))));
           back(STAYS_MS[doing]);
           break;
       }
     };
 
     const decide = (id: number) => {
-      const { posts, friday, seated } = latest.current;
+      const { drawn, free, friday, seated } = latest.current;
       if (!seated.has(id) && !document.hidden) {
         setBirds((all) => {
-          const free = posts.filter((post) => !all.some((bird) => bird.post === post));
-          const ideas: readonly Doing[] = ['stare', 'peck', 'honk', 'carry', 'headset', ...(posts.includes('tray') ? [] : (['nap'] as const)), ...free, ...(friday ? (['door', 'door'] as const) : [])];
+          const posts = allPosts.filter((post) => drawn[post] && free[post] && !all.some((bird) => bird.post === post));
+          const ideas: readonly Doing[] = ['stare', 'peck', 'honk', 'carry', 'headset', ...(drawn.tray ? [] : (['nap'] as const)), ...posts, ...(friday ? (['door', 'door'] as const) : [])];
           const idea = pick(ideas);
           const bird = all.find((one) => one.id === id);
           if (idea && bird && !bird.going && !bird.post) queueMicrotask(() => start(id, idea));
@@ -158,9 +164,10 @@ export function useFlock(watch: Watch): { readonly birds: readonly Bird[]; at(po
     };
   }, [ids, calm]);
 
+  const here = birds.map((bird) => (bird.post && !watch.drawn[bird.post] ? { ...bird, post: null } : bird));
   return {
-    birds,
-    at: (post) => birds.find((bird) => bird.post === post && !watch.seated.has(bird.id)),
+    birds: here,
+    at: (post) => here.find((bird) => bird.post === post && !watch.seated.has(bird.id)),
     honkBack(id) {
       playSound('honk');
       change(id, (bird) => ({ ...bird, pose: 'honk' }));

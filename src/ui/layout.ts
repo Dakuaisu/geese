@@ -3,10 +3,13 @@ import { getSave } from '../save';
 
 export type Layout = 'wide' | 'mid' | 'phone';
 
+/** A phone held sideways. It's wide, but there's no height to spare, so it has the phone's small wall. */
+const isSideways = () => innerHeight < 480 && innerWidth > innerHeight * 1.3;
+
 /** Larger text needs more room, so it counts as a narrower window. */
 function measure(): Layout {
   const room = innerWidth / (getSave().settings.text / 100);
-  if (room <= 760) return 'phone';
+  if (room <= 760 || isSideways()) return 'phone';
   return room < 1180 ? 'mid' : 'wide';
 }
 
@@ -20,6 +23,7 @@ export function applyLayout() {
   layout = measure();
   const root = document.documentElement;
   root.dataset['layout'] = layout;
+  root.toggleAttribute('data-sideways', isSideways());
   root.style.setProperty('--text', String(getSave().settings.text / 100));
   if (isCalm()) root.dataset['calm'] = '';
   else delete root.dataset['calm'];

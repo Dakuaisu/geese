@@ -13,7 +13,7 @@ import { TestButton } from './TestButton';
 import type { ToyProps } from './toy';
 import { Tub } from './Tub';
 
-const toys: Readonly<Record<ToolId, ComponentType<ToyProps>>> = {
+export const toys: Readonly<Record<ToolId, ComponentType<ToyProps>>> = {
   scale: Scale, tub: Tub, phone: Phone, lens: Lens, receipts: Receipts, cards: Cards, test: TestButton, camera: Camera,
 };
 
@@ -44,7 +44,7 @@ export function ToyPanel({ session, stage, calm }: Props) {
       </header>
       <Toy
         key={`${toy.claim}${toy.tool}`} claim={claim} text={result.text} byBrenda={result.answeredBy === 'brenda'} who={job.worker}
-        playing={toy.playing} play={session.playToy} finish={session.skip} calm={calm}
+        playing={toy.playing} play={session.playToy} finish={session.finishToy} calm={calm}
       />
       {!toy.playing && <button className="put-back" onClick={session.putBack}>Put it back</button>}
     </section>

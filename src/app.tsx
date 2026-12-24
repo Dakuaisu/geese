@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { close, openStory, openTestDay } from './play/games';
-import { go, readRoute, useHash } from './route';
-import { change, useSave } from './save';
+import { readRoute, toFrontDesk, useHash } from './route';
+import { useCatchUps, useSave } from './save';
 import { FromFriend } from './screens/FromFriend';
 import { FrontDesk } from './screens/FrontDesk';
 import { Guide } from './screens/Guide';
@@ -13,32 +13,29 @@ import { Story } from './screens/Story';
 import { Today } from './screens/Today';
 import { Write } from './screens/Write';
 
-const leaveWork = () => {
-  change({ atWork: false });
-  go('');
-};
 const finishStory = () => {
   close('story');
-  leaveWork();
+  toFrontDesk();
 };
 
 export function App() {
   const hash = useHash();
   const route = useMemo(() => readRoute(hash), [hash]);
   const { earned, atWork } = useSave();
+  const catchUps = useCatchUps();
   const testDay = useMemo(() => (route.name === 'day' ? openTestDay(route.day, route.geese) : null), [route]);
 
-  if (testDay) return <Story key={hash} session={testDay} onLeave={() => go('')} onOver={() => go('')} />;
+  if (testDay) return <Story key={hash} session={testDay} onLeave={toFrontDesk} onOver={toFrontDesk} />;
   switch (route.name) {
-    case 'today': return <Today />;
+    case 'today': return <Today key={catchUps} />;
     case 'write': return <Write />;
-    case 'from': return <FromFriend key={route.code} code={route.code} />;
-    case 'overtime': return <Overtime />;
+    case 'from': return <FromFriend key={`${route.code} ${catchUps}`} code={route.code} />;
+    case 'overtime': return <Overtime key={catchUps} />;
     case 'guide': return <Guide />;
     case 'settings': return <Settings />;
     case 'sounds': return <Sounds />;
     case 'home': case 'day': break;
   }
   if (!earned.met) return <Intro />;
-  return atWork ? <Story session={openStory()} onLeave={leaveWork} onOver={finishStory} /> : <FrontDesk />;
+  return atWork ? <Story key={catchUps} session={openStory()} onLeave={toFrontDesk} onOver={finishStory} /> : <FrontDesk />;
 }

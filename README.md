@@ -71,10 +71,13 @@ The design left some things open. This is what was picked.
 - Shift 1 was 24 December 2026. A shift started before midnight can be finished the next day.
 - You can't write a report as Susan (Legacy), because she never lies.
 - Each link from a friend can be played once in each browser.
+- Tabs share one save. When you play in one, the others catch up.
 - Overtime counts the shifts you finished, not the one you lost.
+- "Start again" only forgets the story. An unfinished shift or overtime run is still there.
 
 **Screen**
 - Between a phone and a full-size window there's a third layout, with the stamps in a column. Large text counts as a narrower window.
+- A phone held sideways has the phone's small wall, with the tools on the left of the report and the stamps on the right.
 - On a phone, today's rule is a small note you can tap, and geese nap on the floor because there's no tray to sleep on.
 - With less motion on, geese stay where they are.
 - Tapping a tool that can't check the picked claim picks the tool instead, so no tap does nothing.

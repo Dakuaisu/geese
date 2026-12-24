@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { pictureOf } from './pictures';
-import { ToyFrame, type ToyProps } from './toy';
+import { ToyFrame, isMainButton, type ToyProps } from './toy';
 
 type Point = { readonly x: number; readonly y: number };
 const REST: Point = { x: 262, y: 236 };
@@ -51,6 +51,7 @@ export function Lens({ claim, text, playing, play, finish, calm }: ToyProps) {
 
   const handlers = {
     onPointerDown(event: PointerEvent<HTMLElement>) {
+      if (!isMainButton(event)) return;
       held.current = true;
       event.currentTarget.setPointerCapture(event.pointerId);
     },
@@ -63,6 +64,7 @@ export function Lens({ claim, text, playing, play, finish, calm }: ToyProps) {
       setAt({ x: Math.min(330, Math.max(10, x)), y: Math.min(290, Math.max(10, y)) });
     },
     onPointerUp() {
+      if (!held.current) return;
       held.current = false;
       goal.current = spot;
       play();
@@ -78,7 +80,7 @@ export function Lens({ claim, text, playing, play, finish, calm }: ToyProps) {
       <defs><clipPath id={lens}><circle cx={at.x} cy={at.y} r={RADIUS} /></clipPath></defs>
       <rect width="340" height="300" rx="8" fill="#cfe8e4" />
       <g className="from-afar">{plain}</g>
-      <g clipPath={`url(#${lens})`}><rect width="340" height="300" fill="#f6fbfa" />{detail}</g>
+      <g clipPath={`url(#${lens})`}><rect width="340" height="300" fill="#f6fbfa" />{playing ? detail : plain}</g>
       <g transform={`translate(${at.x} ${at.y})`}>
         <path stroke="#8a5a34" strokeWidth="18" strokeLinecap="round" d="M47 47l42 42" /><circle r={RADIUS + 4} fill="none" stroke="#ffcf33" strokeWidth="11" />
         <path fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" d="M-40-20c5-12 13-19 25-23" />

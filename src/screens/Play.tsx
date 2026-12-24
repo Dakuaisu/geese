@@ -56,22 +56,23 @@ export function Play({ session, sign, from, onLeave }: Props) {
   const inChair = working && !isChip && shown.geese.length >= 4 ? (shown.geese.find((goose) => !Object.values(shown.sitting).includes(goose.id))?.id ?? null) : null;
   const seated = useMemo(() => seatedOf(shown, inChair), [shown, inChair]);
   const busy = toy !== null || !working;
+  const toolsAreOut = working || shown.phase === 'morning';
+  const trayIsOut = toolsAreOut && layout !== 'phone' && shown.phase !== 'last';
+  const reportIsOut = job !== null && stage.paper !== 'none' && !stage.chip;
   const free = (tool: ToolId) => !busy && toolsToday(shown).includes(tool) && !isBlocked(shown, tool);
   const flock = useFlock({
     geese: shown.geese, seated, calm, spots: floorSpots[layout], door: layout === 'phone' ? 92 : 91, middle: 50,
     friday: shown.mode === 'story' && shown.day % 5 === 0,
-    posts: [
-      ...(layout === 'phone' ? [] : (['clock', 'tray'] as const)),
-      ...(free('tub') ? (['tub'] as const) : []), ...(free('phone') ? (['phone'] as const) : []),
-      ...(stage.paper === 'here' && !busy ? (['report'] as const) : []),
-    ],
+    drawn: { clock: working && layout !== 'phone', tray: trayIsOut, tub: toolsAreOut, phone: toolsAreOut, report: reportIsOut },
+    free: { clock: true, tray: true, tub: free('tub'), phone: free('phone'), report: stage.paper === 'here' && !busy },
   });
 
   // The pointing hand, on the very first report only.
   const { taught } = getSave().earned;
-  const teaching = shown.mode === 'story' && shown.day === 1 && shown.restarts === 0 && shown.tray[0] === 0 && job?.returns === 0 && taught < 3 && stage.paper === 'here' && !toy;
+  const firstDay = shown.mode === 'story' && shown.day === 1;
+  const teaching = firstDay && shown.restarts === 0 && shown.tray[0] === 0 && job?.returns === 0 && taught < 3 && stage.paper === 'here' && !toy;
   const teach = (step: 1 | 2 | 3) => {
-    if (taught < step && shown.day === 1) earn({ taught: step });
+    if (taught < step && firstDay) earn({ taught: step });
   };
 
   const pickClaim = (claim: Slot) => {
@@ -86,14 +87,14 @@ export function Play({ session, sign, from, onLeave }: Props) {
     else session.pickTool(tool);
   };
   const stamp = (action: 'approve' | 'sendBack') => {
-    if (!working || stage.toy) return;
+    if (!working) return;
     teach(3);
     setAsk(null);
     session.stamp(action);
   };
   useSkipping(session);
   const readingSomething = stage.missed !== null || stage.susanSays !== null || stage.susanHelps;
-  useWorkKeys(session, working && !toy && !ask && !readingSomething, { claim: pickClaim, tool: pickTool, stamp });
+  useWorkKeys(session, working && !ask && !readingSomething, { claim: pickClaim, tool: pickTool, stamp });
 
   const lit = stage.claim === null || !job ? [] : toolsToday(shown).filter((tool) => fits(job, stage.claim ?? 0, tool));
   const costTool = toy?.tool ?? pointedAt ?? stage.tool ?? (lit.length === 1 ? lit[0] : undefined);
@@ -123,14 +124,14 @@ export function Play({ session, sign, from, onLeave }: Props) {
       />
       <section className="desk" aria-label="Your desk">
         <div className="left">
-          {(working || shown.phase === 'morning') && (
+          {toolsAreOut && (
             <Shelf stage={stage} guests={guests} frontFirst={layout === 'phone'} showHand={teaching && taught === 1} onPick={pickTool} onPoint={setPointedAt} />
           )}
           {layout !== 'phone' && toy && <ToyPanel {...{ session, stage, calm }} />}
         </div>
         <div className="middle">
           {shown.phase === 'morning' && <Morning shown={shown} step={morningStep} onStep={() => setHeard(week)} onStart={() => session.perform({ type: 'next' })} />}
-          {job && stage.paper !== 'none' && !stage.chip && (
+          {job && reportIsOut && (
             <Report key={`${shown.day}.${shown.tray[0]}.${job.returns}`} stage={stage} job={job} from={from} showHand={teaching && taught === 0} onPick={pickClaim} crossing={crosser && <Crossing kind={crosser.kind} />} />
           )}
           {stage.chip && <Signing {...stage.chip} />}
@@ -138,8 +139,8 @@ export function Play({ session, sign, from, onLeave }: Props) {
           {shown.phase === 'item' && <Offer shown={shown} onPick={(id) => session.perform({ type: 'pickItem', id })} />}
         </div>
         <div className="right">
-          {(working || shown.phase === 'morning') && <Stamps showHand={teaching && taught === 2} onStamp={stamp} onTouch={(touching) => session.stare(touching && shown.geese.length >= TAKEOVER - 1)} />}
-          {(working || shown.phase === 'morning') && layout !== 'phone' && shown.phase !== 'last' && <Tray waiting={Math.max(0, shown.tray.length - (working ? 1 : 0))} sleeper={flock.at('tray')?.kind} />}
+          {toolsAreOut && <Stamps showHand={teaching && taught === 2} onStamp={stamp} onTouch={(touching) => session.stare(touching && shown.geese.length >= TAKEOVER - 1)} />}
+          {trayIsOut && <Tray waiting={Math.max(0, shown.tray.length - (working ? 1 : 0))} sleeper={flock.at('tray')?.kind} />}
           {layout !== 'phone' && <DeskItems owned={shown.items} />}
         </div>
         {layout === 'phone' && toy && <ToyPanel {...{ session, stage, calm }} />}

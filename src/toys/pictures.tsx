@@ -1,4 +1,5 @@
-// What the magnifier looks at. `plain` is the thing from a distance, and `detail` only shows inside the lens.
+// What the magnifier looks at. `plain` is the thing from a distance, so it has to be the same whether the claim is true or not.
+// `detail` only shows inside the lens, once the player is using it.
 import type { ReactNode } from 'react';
 import { Fragment } from 'react';
 
@@ -137,7 +138,7 @@ function stars(text: string, lie: boolean): Picture {
 }
 function files(text: string): Picture {
   const [changed = 1] = numbers(text);
-  const lines = changed === 1 ? ['Files changed: 1', 'duck.css'] : [`Files changed: ${changed}`, 'duck.css', 'everything.css', 'payroll.xls', 'sorry.txt', 'sorry2.txt'];
+  const lines = changed === 1 ? ['Files changed: 1', 'duck.css', '- beige', '+ yellow', '1 line changed', 'No other files'] : [`Files changed: ${changed}`, 'duck.css', 'everything.css', 'payroll.xls', 'sorry.txt', 'sorry2.txt'];
   return { ...page(lines), spot: { x: 97, y: changed === 1 ? 88 : 206 } };
 }
 function typos(text: string, lie: boolean): Picture {
@@ -152,7 +153,7 @@ const floor = <><path fill="#dfe7e6" d="M10 14h320v272H10z" /><path fill="none" 
 function swept(lie: boolean): Picture {
   const rug = <><path fill="#7c2f45" d="M70 120c70-14 130-14 200 0l18 104c-80 14-156 14-236 0Z" /><path fill="none" stroke="#d9a441" strokeWidth="5" d="M84 134c62-10 112-10 172 0l14 78c-68 10-132 10-200 0Z" /></>;
   return {
-    plain: <>{floor}{lie && rug}</>,
+    plain: floor,
     detail: <>{floor}{lie ? <>{rug}<path fill="#9a4159" d="M124 176c10-34 74-38 88 0 6 18-94 20-88 0Z" /><path fill="none" stroke="#5e2032" strokeWidth="4" strokeLinecap="round" d="M138 170c12-16 40-20 56-4" /><g fill="#c99a5b"><circle cx="216" cy="196" r="4" /><circle cx="226" cy="188" r="3" /><circle cx="118" cy="192" r="3.500" /></g></> : <path stroke="#fff" strokeWidth="6" strokeLinecap="round" d="M150 128v26M137 141h26M214 182v18M205 191h18" />}</>,
     spot: { x: 168, y: 170 },
   };
@@ -160,7 +161,7 @@ function swept(lie: boolean): Picture {
 function fridge(lie: boolean): Picture {
   const inside = <><rect x="78" y="10" width="184" height="280" rx="14" fill="#9fb4b3" /><rect x="92" y="24" width="156" height="252" rx="6" fill="#edf5f4" /><path stroke="#c3d3d1" strokeWidth="6" d="M92 102h156M92 180h156" /></>;
   return {
-    plain: <>{inside}{lie && <path fill="#dfe7e6" d="M146 138h44l-5 40h-34z" />}</>,
+    plain: inside,
     detail: <>{inside}{lie
       ? <><path fill="#fff" d="M146 138h44l-5 40h-34z" /><path fill="#8fae5a" d="M143 134c4-12 12-6 16-14 6-8 14 2 20-4 8-2 6 12 13 18Z" /><circle cx="160" cy="128" r="3" fill="#221f1e" /><circle cx="176" cy="126" r="3" fill="#221f1e" /><text x="168" y="164" fontSize="13" fontWeight="700" textAnchor="middle" fill="#221f1e">Colin</text></>
       : <path stroke="#fff" strokeWidth="6" strokeLinecap="round" d="M150 128v26M137 141h26M206 214v18M197 223h18" />}</>,
@@ -178,12 +179,12 @@ function plants(lie: boolean): Picture {
   };
 }
 function complaints(lie: boolean): Picture {
-  const chest = (x: number, full: boolean) => <g transform={`translate(${x} 96)`}><rect width="130" height="120" rx="8" fill="#5c6b8a" /><rect x="24" y="20" width="82" height="13" rx="6" fill="#221f1e" />{full && <><path fill="#fff" d="M34 28 26-22l30-4 6 54ZM60 28 64-30l30 5-6 53ZM48 28 50-12l26-2 2 42Z" /></>}<path fill="#f3e9d2" d="M18 52h94v32H18z" /></g>;
-  const label = (x: number) => <text x={x + 65} y="169" textAnchor="middle" fontSize="13" fontWeight="700" fill="#221f1e">Complaints</text>;
+  const chest = (x: number, y: number, full: boolean) => <g transform={`translate(${x} ${y})`}><rect width="130" height="120" rx="8" fill="#5c6b8a" /><rect x="24" y="20" width="82" height="13" rx="6" fill="#221f1e" />{full && <path fill="#fff" stroke="#9fb4b3" strokeWidth="2.500" strokeLinejoin="round" d="M34 27 24-24l30-6 8 57ZM64 27l2-62 31 4-5 58ZM48 27l1-44 27-2 2 46Z" />}<path fill="#f3e9d2" d="M18 52h94v32H18z" /></g>;
+  const label = <text x="170" y="169" textAnchor="middle" fontSize="13" fontWeight="700" fill="#221f1e">Complaints</text>;
   return {
-    plain: <>{chest(lie ? 32 : 105, false)}{lie && chest(178, false)}</>,
-    detail: <>{chest(lie ? 32 : 105, lie)}{label(lie ? 32 : 105)}{lie && <>{chest(178, true)}{label(178)}</>}{!lie && <path fill="none" stroke="#9fb4b3" strokeWidth="2.500" d="M150 122l14-12M150 122l-8-14M150 122h18M150 122l6 9" />}</>,
-    spot: lie ? { x: 98, y: 96 } : { x: 158, y: 124 },
+    plain: chest(105, 96, false),
+    detail: <>{lie && chest(205, 60, true)}{chest(105, 96, lie)}{label}{!lie && <path fill="none" stroke="#9fb4b3" strokeWidth="2.500" d="M150 122l14-12M150 122l-8-14M150 122h18M150 122l6 9" />}</>,
+    spot: lie ? { x: 208, y: 88 } : { x: 158, y: 124 },
   };
 }
 

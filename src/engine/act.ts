@@ -51,7 +51,7 @@ function check(turn: Turn, claim: Slot, tool: ToolId) {
 function moveGoose(turn: Turn, tool: ToolId) {
   const { state } = turn;
   const goose = state.sitting[tool];
-  if (goose === undefined || state.phase !== 'work' || movePrice(state) > minutesLeft(state)) return;
+  if (goose === undefined || (state.phase !== 'work' && state.phase !== 'morning') || movePrice(state) > minutesLeft(state)) return;
   const { [tool]: _, ...sitting } = state.sitting;
   spend(turn, movePrice(state));
   set(turn, { sitting, breadUsed: true });

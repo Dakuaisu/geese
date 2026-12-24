@@ -9,7 +9,7 @@ const nameOf = (job: Job) => (job.worker === 'chip' ? 'Chip' : workers[job.worke
 const show = (stage: Stage, change: Partial<State>): Partial<Stage> => ({ shown: { ...stage.shown, ...change } });
 const letIn = (stage: Stage, goose: Goose, day: number) => show(stage, { geese: [...stage.shown.geese, goose], lastGoose: day });
 
-const press = (stamp: 'lgtm' | 'back'): Beat => ({ ms: 350, change: { stamp, claim: null, tool: null }, sound: 'stamp' });
+const press = (stamp: 'lgtm' | 'back'): Beat => ({ ms: 350, change: { stamp, claim: null, tool: null, toy: null }, sound: 'stamp' });
 const rollOut: readonly Beat[] = [
   { ms: 420, change: { chair: 'leaving', paper: 'leaving' }, sound: 'chair' },
   { ms: 0, change: { chair: 'empty', paper: 'none', says: null, stamp: null, caught: null, door: 'shut' } },

@@ -1,0 +1,71 @@
+/* A phone held sideways: the phone's wall, but smaller, with the tools on the left of the report and the stamps on the right. */
+:root[data-sideways] {
+  --u: .8px; --wall: clamp(100px, 30dvh, 130px);
+  --left: max(12px, env(safe-area-inset-left)); --right: max(12px, env(safe-area-inset-right));
+  .game { min-height: 300px; }
+
+  .count { left: var(--left); }
+  .wall .to-front { left: calc(var(--left) - 4px); }
+  .time { right: var(--right); }
+  .rule-card { left: var(--left); }
+  .wall .unmute { left: calc(var(--left) - 4px); }
+  .wall:has(.rule-card) .unmute { left: calc(var(--left) + 46px); }
+  .door, .door-hit { right: calc(var(--right) - 4px); }
+  .storeroom, .storeroom-hit { left: calc(var(--left) + 106px); height: 52%; }
+  .wall > .worker { height: 122%; bottom: -30%; }
+  .wall > .chip { width: 140px; margin-left: -70px; top: -8px; }
+  .bubble { left: calc(43% + 52px); right: auto; top: 48px; max-width: calc(57% - 128px); padding: 6px 11px; font-size: calc(min(var(--text), 1.15) * 14.5px); line-height: 1.25; }
+  .flock { --bird: 64px; }
+  .bird { bottom: -12px; }
+  .honk-text { bottom: 56px; }
+  .caught-goose { width: 74px; margin-left: -96px; bottom: 12px; }
+
+  .desk { grid-template-columns: calc(240px * max(1, var(--text) * .9)) minmax(0, 1fr) calc(108px * max(1, var(--text) * .85)); grid-template-rows: minmax(0, 1fr); gap: 12px; padding: 10px var(--right) max(10px, env(safe-area-inset-bottom)) var(--left); }
+  .left { grid-area: 1 / 1; margin: 0; }
+  .middle { grid-area: 1 / 2; }
+  .right { grid-area: 1 / 3; }
+  .shelf { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(max-content, 1fr); gap: 2px 8px; height: 100%; padding: 0; overflow: hidden auto; }
+  .tool { width: auto; min-width: 0; grid-template: 1fr auto auto 1fr / 40px minmax(0, 1fr); column-gap: 6px; padding: 0; justify-items: start; text-align: left; }
+  .tool svg.art { grid-area: 1 / 1 / -1 / 2; width: 40px; height: 44px; max-height: 100%; align-self: center; }
+  .tool b { grid-area: 2 / 2; margin: 0; padding-inline: .2em; white-space: normal; font-size: calc(var(--text) * 14px); line-height: 1.1; }
+  .tool small { grid-area: 3 / 2; padding-inline: .2em; font-size: calc(var(--text) * 12px); white-space: nowrap; letter-spacing: -.01em; }
+  .stamps { flex-direction: column; height: 100%; }
+  .stamp { flex-direction: column; min-height: 0; gap: 3px; font-size: min(calc(var(--text) * 18px), 24px); }
+  .stamps .pointing-hand { top: 34%; left: -30px; rotate: 90deg; }
+
+  .game:is([data-phase='morning'], [data-phase='evening'], [data-phase='item'], .quiet) .middle { grid-column: 1 / -1; }
+  .morning-card { margin-top: 0; padding: 26px 22px 14px; gap: 8px; }
+  .morning-card .pin { left: 12px; }
+  .morning-card:has(.new-tools) { grid-template-columns: minmax(0, 1fr) auto; column-gap: 20px; }
+  .new-tools { grid-area: 1 / 2 / span 3 / 3; align-items: center; }
+  /* Over the wall as well, so there's room to play. */
+  .game[data-toy] .desk { z-index: 7; }
+  .toy-panel { inset: calc(-8px - var(--wall)) 0 0; padding: 12px var(--right) max(8px, env(safe-area-inset-bottom)) var(--left); }
+  .evening { flex-direction: row; justify-content: center; align-items: stretch; }
+  .evening-buttons { flex-direction: column; margin: 0; }
+  .offer { gap: 10px; }
+  .offer-items { width: min(100%, 44em); }
+  .offer-items button { grid-template: auto auto / 84px minmax(0, 1fr); align-content: center; justify-items: start; column-gap: 14px; text-align: left; }
+  .offer-items svg { grid-row: 1 / -1; width: 84px; }
+  .offer-items b { align-self: end; padding: 0; }
+
+  .menu { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 0 24px; align-items: center; padding: 10px 20px; }
+  .menu ul { grid-area: 1 / 2 / 3 / 3; margin: 0; }
+  .menu li button { min-height: 44px; padding-block: 0; align-items: center; }
+  .menu .button { align-self: start; padding: .6em .9em; font-size: 1em; white-space: nowrap; }
+  .writer { flex-direction: row; padding: 14px 20px; }
+  .writer-step { flex: 1; }
+  .writer > .answers { flex-direction: column; justify-content: center; width: 124px; margin: 0; }
+  .writer > .answers .button { flex: none; }
+  .kinds { min-height: 44px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .kinds button { flex: none; }
+
+  .ending { min-height: 300px; }
+  .ending-sign { top: 10px; max-width: 92vw; font-size: calc(min(var(--text), 1.2) * 24px); }
+  .ending-words { padding-block: 10px 14px; gap: .1em; }
+  .intro-next { gap: 14px; padding: 12px 20px 16px; }
+  .intro-picture, .intro-you { height: 34dvh; }
+  .intro-stamp svg { height: 32dvh; }
+  .intro-staff .worker { width: min(17vw, 28dvh); }
+  .intro-sign { min-height: 3.2em; padding-block: .4em; font-size: calc(var(--text) * 22px); }
+}

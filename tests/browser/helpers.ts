@@ -19,9 +19,20 @@ export const report = (page: Page) => page.getByRole('article');
 export const claim = (page: Page, number: number) => report(page).getByRole('listitem').nth(number - 1).getByRole('button');
 export const title = (page: Page) => page.getByRole('heading', { level: 1 });
 
-export async function savedStory(page: Page): Promise<State> {
-  return page.evaluate(() => (JSON.parse(localStorage.getItem('geese:v1') ?? '{}') as { games: { story: State } }).games.story);
-}
+const settings = { sound: true, volume: 0.6, text: 100, lessMotion: true, quickTools: false };
+/** What somebody who has played a while has saved. */
+export const save = ({ settings: chosen, ...more }: { readonly settings?: Partial<typeof settings> | undefined; readonly [part: string]: unknown } = {}) => ({
+  shape: 1, atWork: false, picks: {}, games: {},
+  earned: { met: true, taught: 3, daysDone: 6, seen: ['count', 'people', 'place'], shifts: {}, bestOvertime: 4 },
+  ...more,
+  settings: { ...settings, ...chosen },
+});
+/** Puts a save in place before the game first opens. */
+export const remember = (page: Page, saved: object) => page.addInitScript((text) => { if (!localStorage.getItem('geese:v1')) localStorage.setItem('geese:v1', text); }, JSON.stringify(saved));
+
+type Saved = { readonly atWork: boolean; readonly games: { readonly story: State; readonly today: State | null; readonly overtime: State | null }; readonly earned: { readonly taught: number; readonly shifts: Readonly<Record<string, string>> } };
+export const savedNow = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('geese:v1') ?? '{}') as Saved);
+export const savedStory = async (page: Page) => (await savedNow(page)).games.story;
 
 /** Past the four lines, Chip and the first rule, to the first report. */
 export async function startDayOne(page: Page) {

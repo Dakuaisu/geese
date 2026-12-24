@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { intro } from '../engine/content';
-import { change, getSave } from '../save';
+import { change } from '../save';
 import { Worker } from '../room/Worker';
 import { Art, cssVars } from '../ui/Art';
 
-const start = () => change({ earned: { ...getSave().earned, met: true }, atWork: true });
+const start = () => change(({ earned }) => ({ earned: { ...earned, met: true }, atWork: true }));
 
 const stamp = cssVars({ '--c': 'var(--lgtm)' });
 const pictures = [

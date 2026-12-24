@@ -103,6 +103,42 @@ test('a report written for a friend can be opened in a clean browser and caught'
   await clean.close();
 });
 
+test('a report says what was picked, and “Copied” only means this one', async ({ page }) => {
+  await catchCopies(page);
+  await page.goto('./#/write');
+  await button(page, /Gary Turbo/).click();
+  // The numbers in these depend on what comes before them.
+  for (const [kind, words] of [['It’s finished.', /^I packed all/], ['It’s huge.', /^Sales are up/], ['It adds up.', /^She got her/]] as const) {
+    await button(page, kind).click();
+    await page.getByRole('button', { name: words }).click();
+  }
+  const picked = [];
+  for (const kind of ['It’s finished.', 'It’s huge.', 'It adds up.']) {
+    await button(page, kind).click();
+    picked.push((await page.locator('.choices [aria-pressed=true]').innerText()).replace(/^\d\s*/, ''));
+  }
+  await button(page, 'Next').click();
+  await expect(page.locator('.choices button')).toHaveText(picked);
+  await page.locator('.choices button').first().click();
+  await button(page, 'Next').click();
+  await expect(page.locator('.written li')).toHaveText(picked);
+
+  const name = page.getByLabel('Your name, if you like');
+  await name.fill('Bartholomew Cubbins the Third');
+  await expect(name).toHaveValue('Bartholomew Cubb');
+  await button(page, 'Copy link').click();
+  await expect(page.getByText('Copied. Send it to someone who trusts you.')).toBeVisible();
+  const first = await lastCopied(page);
+  await name.fill('Bart');
+  await expect(page.getByText(/^Copied/)).toBeHidden();
+  await button(page, 'Copy link').click();
+  await expect(page.getByText(/^Copied/)).toBeVisible();
+  expect(await lastCopied(page)).not.toBe(first);
+  await page.goto((await lastCopied(page)).replace('https://dakuaisu.github.io/geese/', './'));
+  await button(page, 'Read it').click();
+  await expect(report(page).locator('.say')).toHaveText(picked);
+});
+
 test('broken links end up in the post', async ({ page, baseURL }) => {
   const isFine = watch(page, baseURL);
   const pack = (value: unknown) => Buffer.from(JSON.stringify(value)).toString('base64url');

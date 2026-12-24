@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { claims, dealFriend, kinds, workerIds, workers, type Kind, type WorkerId } from '../engine/content';
-import { NAME_LENGTH, nameLength, writeLink } from '../engine';
+import { NAME_LENGTH, sayAlone, seedFor, writeLink } from '../engine';
 import { HOME } from '../play/shift';
 import { Worker } from '../room/Worker';
 import { ShareButton } from '../ui/ShareButton';
@@ -30,14 +30,15 @@ export function Write() {
   const [name, setName] = useState('');
 
   const at = steps.indexOf(step);
-  const saidBy = (id: string) => (worker ? (dealFriend({ worker, claimIds: [id], lie: id, seed }).claims[0]?.say ?? '') : '');
-  const report = worker && claimIds.length === 3 ? dealFriend({ worker, claimIds, lie: lie ?? '', seed }) : null;
+  const saidBy = (id: string) => (worker ? sayAlone(worker, id, seed) : '');
+  const sent = useMemo(() => (worker && claimIds.length === 3 ? { worker, claimIds, seed: seedFor(worker, claimIds, seed) } : null), [worker, claimIds, seed]);
+  const report = sent && dealFriend({ ...sent, lie: lie ?? '' });
   const toggle = (id: string) => {
     setClaimIds((all) => (all.includes(id) ? all.filter((one) => one !== id) : all.length < 3 ? [...all, id] : all));
     setLie(null);
   };
   const ready: Readonly<Record<Step, boolean>> = { worker: worker !== null, claims: claimIds.length === 3, lie: lie !== null, send: true };
-  const link = worker && lie ? linkTo(writeLink({ worker, claimIds, lie, seed, name: name.trim() })) : '';
+  const link = sent && lie ? linkTo(writeLink({ ...sent, lie, name: name.trim() })) : '';
 
   return (
     <QuietOffice geese={[]} sign={<QuietSign above="Lies written today" big={lie ? 1 : 0} below="You’re the AI now." short="You’re the AI now" />} seat={worker && <Worker key={worker} who={worker} className="arriving" />}>
@@ -82,7 +83,7 @@ export function Write() {
             <ul className="choices written">{report.claims.map(({ id, say }) => <li key={id}>{say}</li>)}</ul>
             <label className="your-name">
               <span>Your name, if you like</span>
-              <input type="text" value={name} autoComplete="given-name" enterKeyHint="done" onChange={(event) => { if (nameLength(event.currentTarget.value) <= NAME_LENGTH) setName(event.currentTarget.value); }} />
+              <input type="text" value={name} autoComplete="given-name" enterKeyHint="done" onChange={(event) => setName([...event.currentTarget.value].slice(0, NAME_LENGTH).join(''))} />
             </label>
             <ShareButton text={link} label="Copy link" shareLabel="Send link" done="Copied. Send it to someone who trusts you." />
           </>

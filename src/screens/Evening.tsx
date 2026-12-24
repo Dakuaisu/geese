@@ -44,10 +44,11 @@ export function Evening({ shown, onNext, onLeave }: { readonly shown: State; rea
     <div className="evening">
       <section className="long-slip" aria-labelledby="evening-title">
         <h1 id="evening-title">{mode === 'overtime' ? `Overtime, shift ${day}` : `${dayName(day)}, day ${day}`}</h1>
+        {/* First, because the list below can be long and nobody should miss her going. */}
+        {mode === 'story' && day === 10 && susanLeaves.map((line) => <p key={line} className="sign-off-line">{line}</p>)}
         <dl>{rows.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
         <MissedList missed={tally.missed} />
         <p className="sign-off-line">{signOffLine(shown)}</p>
-        {mode === 'story' && day === 10 && susanLeaves.map((line) => <p key={line} className="sign-off-line">{line}</p>)}
       </section>
       <div className="evening-buttons">
         <button className="button" autoFocus onClick={onNext}>{nextButton(shown)}</button>

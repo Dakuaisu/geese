@@ -29,18 +29,15 @@ export type Earned = {
   readonly shifts: Readonly<Record<string, string>>;
   readonly bestOvertime: number;
 };
-export type Games = {
-  readonly story: State | null;
-  readonly today: State | null;
-  readonly overtime: State | null;
-  readonly friend: State | null;
-};
+/** A friend's report is kept under the code in its link, so every link has a place of its own. */
+export type GameId = 'story' | 'today' | 'overtime' | `from/${string}`;
+export type Games = { readonly [game in GameId]?: State | null };
 export type Save = {
   readonly shape: number;
   readonly settings: Settings;
   readonly earned: Earned;
   readonly games: Games;
-  readonly picks: Readonly<Partial<Record<keyof Games, Pick>>>;
+  readonly picks: { readonly [game in GameId]?: Pick };
   /** The player is at work, so the first screen is the desk and not the front desk. */
   readonly atWork: boolean;
 };
@@ -48,65 +45,111 @@ export type Save = {
 export const isMuted = ({ sound, volume }: Settings) => !sound || volume === 0;
 export const NORMAL_VOLUME = 0.6;
 
-const noGames: Games = { story: null, today: null, overtime: null, friend: null };
 const fresh: Save = {
   shape: SHAPE,
   settings: { sound: true, volume: NORMAL_VOLUME, text: 100, lessMotion: null, quickTools: false },
   earned: { met: false, taught: 0, daysDone: 0, seen: [], shifts: {}, bestOvertime: 0 },
-  games: noGames,
+  games: {},
   picks: {},
   atWork: false,
 };
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 
-function read(): Save {
+/** There used to be one place for all friends' reports. */
+const eachInItsPlace = ({ friend, ...games }: Games & { readonly friend?: State | null }): Games => (friend ? { ...games, [`from/${friend.seed}`]: friend } : games);
+
+function parse(text: string | null): Save {
+  let saved: unknown;
   try {
-    const saved: unknown = JSON.parse(localStorage.getItem(KEY) ?? 'null');
-    if (!isObject(saved)) return fresh;
-    const known = saved as Partial<Save>;
-    const sameShape = known.shape === SHAPE;
-    return {
-      shape: SHAPE,
-      settings: { ...fresh.settings, ...known.settings },
-      earned: { ...fresh.earned, ...known.earned },
-      games: sameShape ? { ...noGames, ...known.games } : noGames,
-      picks: sameShape ? { ...known.picks } : {},
-      atWork: sameShape && known.atWork === true,
-    };
+    saved = JSON.parse(text ?? 'null');
   } catch (error) {
-    // Storage is blocked, or what's in it isn't ours. Either way, start fresh.
-    if (error instanceof DOMException || error instanceof SyntaxError) return fresh;
+    if (error instanceof SyntaxError) return fresh;
+    throw error;
+  }
+  if (!isObject(saved)) return fresh;
+  const known = saved as Partial<Save>;
+  const sameShape = known.shape === SHAPE;
+  return {
+    shape: SHAPE,
+    settings: { ...fresh.settings, ...known.settings },
+    earned: { ...fresh.earned, ...known.earned },
+    games: sameShape ? eachInItsPlace({ ...known.games }) : {},
+    picks: sameShape ? { ...known.picks } : {},
+    atWork: sameShape && known.atWork === true,
+  };
+}
+
+function inStorage(): string | null {
+  try {
+    return localStorage.getItem(KEY);
+  } catch (error) {
+    // Blocked. The game carries on and just won't remember.
+    if (error instanceof DOMException) return null;
     throw error;
   }
 }
 
-let save = read();
+/** What this tab last read or wrote. If there's something else in storage, another tab has played on. */
+let lastSeen = inStorage();
+let save = parse(lastSeen);
+let catchUps = 0;
 const listeners = new Set<() => void>();
+const tellEveryone = () => { for (const listener of listeners) listener(); };
 
 function write() {
+  const text = JSON.stringify(save);
   try {
-    localStorage.setItem(KEY, JSON.stringify(save));
+    localStorage.setItem(KEY, text);
+    lastSeen = text;
   } catch (error) {
-    // Blocked or full. The game carries on and just won't remember.
+    // Blocked or full.
     if (!(error instanceof DOMException)) throw error;
   }
 }
 
-export const getSave = () => save;
-export function change(next: Partial<Save>) {
-  save = { ...save, ...next };
-  write();
-  for (const listener of listeners) listener();
+function catchUp(): boolean {
+  const text = inStorage();
+  // An empty place isn't news. Another site on this address may have wiped it, and this tab still remembers.
+  if (text === null || text === lastSeen) return false;
+  lastSeen = text;
+  save = parse(text);
+  catchUps++;
+  return true;
 }
-export const changeSettings = (next: Partial<Settings>) => change({ settings: { ...save.settings, ...next } });
-export const earn = (next: Partial<Earned>) => change({ earned: { ...save.earned, ...next } });
-/** Forgets the story and everything learned in it. Settings and finished shifts stay. */
-export const startAgain = () =>
-  change({ games: noGames, picks: {}, atWork: false, earned: { ...fresh.earned, shifts: save.earned.shifts, bestOvertime: save.earned.bestOvertime } });
+
+/** Tabs share one save. This hears about changes made in another one, and looks again after this one was asleep. */
+export function watchOtherTabs(onCatchUp: () => void) {
+  const look = () => {
+    if (!catchUp()) return;
+    onCatchUp();
+    tellEveryone();
+  };
+  addEventListener('storage', look);
+  addEventListener('pageshow', look);
+  document.addEventListener('visibilitychange', look);
+}
+
+export const getSave = () => save;
+export function change(update: (save: Save) => Partial<Save>) {
+  catchUp();
+  save = { ...save, ...update(save) };
+  write();
+  tellEveryone();
+}
+export const changeSettings = (next: Partial<Settings>) => change(({ settings }) => ({ settings: { ...settings, ...next } }));
+export const earn = (next: Partial<Earned>) => change(({ earned }) => ({ earned: { ...earned, ...next } }));
+/** Forgets the story and everything learned in it. Settings, shifts, overtime and friends' reports stay. */
+export const startAgain = () => change(({ games, picks: { story: _, ...picks }, earned: { shifts, bestOvertime } }) => (
+  { games: { ...games, story: null }, picks, atWork: false, earned: { ...fresh.earned, shifts, bestOvertime } }
+));
+/** For when a saved game can't be read. Nobody knows which one it was, so they all go. */
+export const dropGames = () => change(() => ({ games: {}, picks: {} }));
 
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
   return () => listeners.delete(listener);
 };
 export const useSave = () => useSyncExternalStore(subscribe, getSave);
+/** Goes up when another tab has played on. A screen with a game in it uses this as its key, so it opens again where that tab got to. */
+export const useCatchUps = () => useSyncExternalStore(subscribe, () => catchUps);

@@ -1,7 +1,7 @@
 // Opens the game for each mode, and keeps it saved.
 import type { Kind } from '../engine/content';
 import { jump, marks, start, type GameEvent, type State } from '../engine';
-import { change, getSave, type Earned, type Games } from '../save';
+import { change, getSave, type Earned, type GameId } from '../save';
 import { isCalm } from '../ui/layout';
 import { createSession, type Session } from './session';
 import { nothingPicked } from './stage';
@@ -31,24 +31,27 @@ export function earnedFrom(earned: Earned, state: State, events: readonly GameEv
   };
 }
 
-const sessions = new Map<keyof Games, Session>();
+const sessions = new Map<GameId, Session>();
 
-function open(game: keyof Games, wanted: (saved: State) => boolean, fresh: () => State): Session {
-  const running = sessions.get(game);
-  if (running && wanted(running.state())) return running;
+function open(game: GameId, wanted: (saved: State) => boolean, fresh: () => State): Session {
   const saved = getSave().games[game];
-  const resumes = saved !== null && wanted(saved);
-  const session = createSession(resumes ? saved : fresh(), {
+  const running = sessions.get(game);
+  // A session is only good while it's what is saved. Another tab may have played on, or thrown the game away.
+  if (running && running.state() === saved && wanted(saved)) return running;
+  const resumes = saved && wanted(saved);
+  let last = resumes ? saved : fresh();
+  const session = createSession(last, {
     tempo,
     picked: (resumes && getSave().picks[game]) || nothingPicked,
-    keepPick: (pick) => change({ picks: { ...getSave().picks, [game]: pick } }),
-    keep(state, events) {
-      const { games, earned } = getSave();
-      change({ games: { ...games, [game]: state }, earned: earnedFrom(earned, state, events) });
-    },
+    keepPick: (pick) => change(({ picks }) => ({ picks: { ...picks, [game]: pick } })),
+    keep: (state, events) => change(({ games, earned }) => {
+      // Another tab has played on, and what's saved wins. This screen is about to catch up with it.
+      if (games[game] !== last) return {};
+      last = state;
+      return { games: { ...games, [game]: state }, earned: earnedFrom(earned, state, events) };
+    }),
   });
-  const { games } = getSave();
-  if (games[game] !== session.state()) change({ games: { ...games, [game]: session.state() } });
+  if (!resumes) change(({ games }) => ({ games: { ...games, [game]: last } }));
   sessions.set(game, session);
   return session;
 }
@@ -56,13 +59,9 @@ function open(game: keyof Games, wanted: (saved: State) => boolean, fresh: () =>
 export const openStory = () => open('story', () => true, () => start('story', newSeed()));
 export const openOvertime = () => open('overtime', () => true, () => start('overtime', newSeed()));
 export const openShift = (shift: number) => open('today', (state) => state.day === shift, () => start('daily', String(shift)));
-export const openFriend = (code: string) => open('friend', (state) => state.seed === code, () => start('friend', code));
+export const openFriend = (code: string) => open(`from/${code}`, () => true, () => start('friend', code));
 /** For testing. Nothing about it is saved. */
 export const openTestDay = (day: number, geese: number) => createSession(jump(`test-${newSeed()}`, day, geese), { tempo, picked: nothingPicked, keep() {}, keepPick() {} });
 
 /** Throws the game away, so the next one starts fresh. */
-export function close(game: keyof Games) {
-  sessions.delete(game);
-  change({ games: { ...getSave().games, [game]: null } });
-}
-export const closeAll = () => sessions.clear();
+export const close = (game: GameId) => change(({ games }) => ({ games: { ...games, [game]: null } }));

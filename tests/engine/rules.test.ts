@@ -1,7 +1,7 @@
 // One test, or a few, for each numbered rule in the design.
 import { describe, expect, it } from 'vitest';
 import { DAY_END, DAY_START, SHOO_MINUTES, TAKEOVER, dealStory, lines, noProof, toolIds, tools } from '../../src/engine/content';
-import { act, canStillCheck, fits, jump, lied, start, type State } from '../../src/engine';
+import { act, canStillCheck, fits, hasUnchecked, jump, lied, start, type Job, type State } from '../../src/engine';
 import { bring, bringHonest, bringLie, desk, eventsOf, finishDay, firstDay, flock, honestTool, lieSlot, play, prove, slots, workday } from './helpers';
 
 describe('a day', () => {
@@ -148,6 +148,18 @@ describe('closing time', () => {
     expect(play(late, { type: 'approve' })).toMatchObject({ phase: 'evening', tally: { signedByChip: 2 } });
   });
 
+  it('11. knows the difference between no time left and nothing left', () => {
+    const slow = (job: Job) => job.claims.every((claim) => Object.keys(claim.checks).every((tool) => !['scale', 'tub', 'lens', 'test'].includes(tool)));
+    const story = Array.from({ length: 200 }, (_, seed) => workday(8, 0, `slow${seed}`)).find((day) => day.pile.some(slow));
+    if (!story) throw new Error('Every report has something quick in it');
+    const state = bring(story, slow);
+    const late: State = { ...state, tray: state.tray.slice(0, 1), clock: state.end - 35 };
+    expect([canStillCheck(late), hasUnchecked(late)]).toEqual([false, true]);
+    const job = desk(late);
+    const checked = slots.reduce((now, slot) => toolIds.filter((tool) => fits(job, slot, tool)).reduce((then, tool) => play({ ...then, clock: 0 }, { type: 'check', claim: slot, tool }), now), late);
+    expect([canStillCheck(checked), hasUnchecked(checked)]).toEqual([false, false]);
+  });
+
   it('11. ends the day when the player goes home', () => {
     const state = play(firstDay(), { type: 'goHome' });
     expect(state).toMatchObject({ closing: 'door', phase: 'work' });
@@ -220,6 +232,14 @@ describe('geese', () => {
     expect(moved.clock - ready.clock).toBe(SHOO_MINUTES);
     expect(play(moved, { type: 'check', claim: slot, tool: 'tub' }).clock - moved.clock).toBe(tools.tub.minutes);
     expect(play(moved, { type: 'approve' }).sitting).toEqual({});
+  });
+
+  it('15. can be moved before the day starts', () => {
+    const morning: State = { ...jump('early', 4, 2), sitting: { tub: 1 } };
+    const { state: moved, events } = act(morning, { type: 'moveGoose', tool: 'tub' });
+    expect(events).toEqual([{ type: 'gooseMoved', tool: 'tub', goose: 1 }]);
+    expect(moved).toMatchObject({ phase: 'morning', sitting: {}, clock: morning.clock + SHOO_MINUTES });
+    expect(play(moved, { type: 'next' })).toMatchObject({ phase: 'work', sitting: {}, clock: morning.clock + SHOO_MINUTES });
   });
 
   it('16. go home, one at a time, after a day with no new ones', () => {

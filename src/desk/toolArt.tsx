@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Kind, ToolId } from '../engine/content';
 import { GooseShapes } from '../room/GooseArt';
-import { Art } from '../ui/Art';
+import { Art, cssVars } from '../ui/Art';
 
 type Picture = { readonly name: string; readonly x: number; readonly y: number; readonly w: number; readonly h: number };
 const pictures: Readonly<Record<ToolId, Picture>> = {
@@ -14,6 +14,10 @@ const pictures: Readonly<Record<ToolId, Picture>> = {
   test: { name: 'bench', x: 0, y: 30, w: 180, h: 126 },
   camera: { name: 'camera', x: 0, y: 0, w: 170, h: 146 },
 };
+
+/** The top of a goose with its hat on, in its own drawing. A party hat goes up a long way. */
+const topOf = (kind: Kind) => (kind === 'count' ? -52 : kind === 'code' ? -13 : 2);
+const SITTER = 0.65;
 
 type Props = {
   readonly tool: ToolId;
@@ -30,12 +34,16 @@ export function ToolArt({ tool, sitter, guest, className }: Props) {
   const back: ReactNode = guest && (
     <g className="guest" transform={tool === 'tub' ? 'translate(96 -58) scale(.62)' : 'translate(62 -74) scale(.7)'}><GooseShapes kind={guest} legs={false} pose={tool === 'phone' ? 'honk' : 'side'} /></g>
   );
+  const seat = y + h * 0.78 - 128;
+  // The drawing gets taller to fit whoever is sitting there. In a small window it shrinks, instead of covering the words above it.
+  const top = sitter ? Math.min(y, seat + topOf(sitter) * SITTER) : y;
+  const tall = y + h - top;
   return (
-    <Art className={className} box={`${x} ${y} ${w} ${h}`}>
+    <Art className={className} box={`${x} ${top} ${w} ${tall}`} style={cssVars({ '--taller': tall / h })}>
       {back}
       {tool === 'scale' && <use href="#crate" x="50" y="18" />}
       <use href={`#${name}`} />
-      {sitter && <g className="sitter" transform={`translate(${middle - 76} ${y + h * 0.78 - 128}) scale(.65)`}><GooseShapes kind={sitter} legs={false} /></g>}
+      {sitter && <g className="sitter" transform={`translate(${middle - 76} ${seat}) scale(${SITTER})`}><GooseShapes kind={sitter} legs={false} /></g>}
     </Art>
   );
 }

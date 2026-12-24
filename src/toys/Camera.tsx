@@ -30,7 +30,7 @@ export function Camera({ claim, text, who, playing, play, calm }: ToyProps) {
       <rect x="6" y="4" width="328" height="286" rx="18" fill="#3a3f47" />
       <svg x="20" y="18" width="300" height="200" viewBox="0 0 300 200" className="screen" data-running={running || undefined}>
         <rect width="300" height="200" fill="#8c9b98" />
-        {playing && <g className="footage"><Footage id={claim.id} text={text} lie={claim.lie} who={who} /></g>}
+        {playing && <g className="footage"><Footage id={claim.id} say={claim.say} text={text} lie={claim.lie} who={who} /></g>}
         <g className="static" data-on={!stopped || undefined} fill="#fff">
           {Array.from({ length: 130 }, (_, i) => <rect key={i} x={(i * 97) % 300} y={(i * 61 + (i % 7) * 13) % 200} width={4 + (i % 5) * 5} height="2.500" opacity={0.25 + (i % 4) * 0.2} />)}
         </g>

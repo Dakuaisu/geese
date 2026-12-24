@@ -38,10 +38,12 @@ type Props = { readonly text: string; readonly label: string; readonly shareLabe
 
 /** Copies on a computer, and opens the share sheet on a phone that has one. */
 export function ShareButton({ text, label, shareLabel, done = 'Copied', disabled = false }: Props) {
-  const [result, setResult] = useState<Awaited<ReturnType<typeof send>> | null>(null);
+  const [last, setLast] = useState<{ readonly text: string; readonly result: Awaited<ReturnType<typeof send>> } | null>(null);
+  // Once the text has changed, whatever was copied is out of date.
+  const result = last?.text === text ? last.result : null;
   return (
     <div className="share">
-      <button className="button" disabled={disabled} aria-disabled={disabled || undefined} onClick={() => void send(text).then(setResult)}>{hasShareSheet() ? shareLabel : label}</button>
+      <button className="button" disabled={disabled} aria-disabled={disabled || undefined} onClick={() => void send(text).then((sent) => setLast({ text, result: sent }))}>{hasShareSheet() ? shareLabel : label}</button>
       <p role="status">{result === 'copied' ? done : ''}</p>
       {result === 'failed' && <label>Copy this yourself:<textarea readOnly rows={4} value={text} onFocus={(event) => event.currentTarget.select()} /></label>}
     </div>

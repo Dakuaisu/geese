@@ -2,7 +2,7 @@ import { useState, useSyncExternalStore } from 'react';
 import type { State } from '../engine';
 import { close, openOvertime } from '../play/games';
 import type { Session } from '../play/session';
-import { go } from '../route';
+import { toFrontDesk } from '../route';
 import { getSave, useSave } from '../save';
 import { count, geese } from './dayNames';
 import { Ending } from './Ending';
@@ -27,7 +27,7 @@ export function Overtime() {
   if (earned.daysDone < OVERTIME_AFTER && !session) {
     return (
       <QuietOffice geese={[]} sign={<QuietSign above="Overtime opens after day" big={OVERTIME_AFTER} below="Finish the first week." short="Overtime" />}>
-        <StartCard title="Overtime" lines={['It opens when you’ve finished day 5.']} isNew={false} button="Front desk" onStart={() => go('')} />
+        <StartCard title="Overtime" lines={['It opens when you’ve finished day 5.']} isNew={false} button="Front desk" onStart={toFrontDesk} />
       </QuietOffice>
     );
   }
@@ -43,12 +43,12 @@ export function Overtime() {
 
 function Shifts({ session, best, onAgain }: { readonly session: Session; readonly best: number; readonly onAgain: () => void }) {
   const { shown } = useSyncExternalStore(session.subscribe, session.stage);
-  if (shown.phase !== 'takeover') return <Play session={session} sign={sign} onLeave={() => go('')} />;
+  if (shown.phase !== 'takeover') return <Play session={session} sign={sign} onLeave={toFrontDesk} />;
   const lasted = shown.day - 1;
   return (
     <Ending ending="takeover" state={shown} note={`You lasted ${count(lasted, 'shift')}. ${lasted >= best && lasted > 0 ? 'That’s your best so far.' : `Your best is ${best}.`}`}>
       <button className="button" autoFocus onClick={onAgain}>Start again</button>
-      <button className="button plain" onClick={() => { close('overtime'); go(''); }}>Front desk</button>
+      <button className="button plain" onClick={() => { close('overtime'); toFrontDesk(); }}>Front desk</button>
     </Ending>
   );
 }

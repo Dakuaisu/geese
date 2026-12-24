@@ -8,24 +8,50 @@ import { toolKeys } from '../desk/Shelf';
 const claimKeys: Readonly<Record<string, Slot>> = { 1: 0, 2: 1, 3: 2 };
 const toolFor = new Map(Object.entries(toolKeys).map(([tool, key]) => [key.toLowerCase(), tool as ToolId]));
 
-/** M mutes everywhere. Keys are drawn on things once somebody has used the keyboard. */
+const isTyping = ({ target, key }: KeyboardEvent) => target instanceof HTMLInputElement && target.type === 'text' && key !== 'Tab';
+
+/** M mutes everywhere. Keys are drawn on things once somebody has used the keyboard, and typing a name isn't that. */
 export function watchKeyboard() {
   addEventListener('keydown', (event) => {
-    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    // Browsers press a button again and again while Enter is held on it.
+    if (event.repeat && event.key === 'Enter') event.preventDefault();
+    if (event.metaKey || event.ctrlKey || event.altKey || isTyping(event)) return;
     document.documentElement.dataset['keys'] = '';
-    if (event.key.toLowerCase() === 'm' && !event.repeat && !(event.target instanceof HTMLInputElement)) switchSound();
+    if (event.key.toLowerCase() === 'm' && !event.repeat) switchSound();
   });
 }
 
-/** Every tap and key goes to the session first, so it can skip whatever is moving. */
+const buttonOf = (target: EventTarget | null) => (target instanceof Element ? target.closest('button') : null);
+/** The last press, if it hurried something along. */
+let hurried: { readonly button: Element | null } | null = null;
+
+/** Hurrying can uncover a button that nobody has seen, right under the finger or already in focus. The same press doesn't press that one too. */
+export function watchPresses() {
+  const forget = () => { hurried = null; };
+  addEventListener('pointerdown', forget, { capture: true });
+  addEventListener('keydown', forget, { capture: true });
+  addEventListener('click', (event) => {
+    if (hurried && hurried.button !== buttonOf(event.target)) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    forget();
+  }, { capture: true });
+}
+
+/** Every tap and key goes to the session first, so it can skip whatever is moving. A key that's held down only counts once. */
 export function useSkipping(session: Session) {
   useEffect(() => {
-    addEventListener('pointerdown', session.press, { capture: true });
-    addEventListener('keydown', session.press, { capture: true });
+    const press = (event: Event) => {
+      if (event instanceof KeyboardEvent && event.repeat) return;
+      if (session.press()) hurried = { button: buttonOf(event.target) };
+    };
+    addEventListener('pointerdown', press, { capture: true });
+    addEventListener('keydown', press, { capture: true });
     addEventListener('click', session.release);
     return () => {
-      removeEventListener('pointerdown', session.press, { capture: true });
-      removeEventListener('keydown', session.press, { capture: true });
+      removeEventListener('pointerdown', press, { capture: true });
+      removeEventListener('keydown', press, { capture: true });
       removeEventListener('click', session.release);
     };
   }, [session]);

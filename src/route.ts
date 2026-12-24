@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { change } from './save';
 
 export type Route =
   | { readonly name: 'home' | 'today' | 'write' | 'overtime' | 'guide' | 'settings' | 'sounds' }
@@ -26,4 +27,9 @@ const subscribe = (listener: () => void) => {
 export const useHash = () => useSyncExternalStore(subscribe, () => location.hash);
 export const go = (path: string) => {
   location.hash = `#/${path}`;
+};
+/** For every button that says "Front desk". Home is the story desk while the player is at work, so work has to stop first. */
+export const toFrontDesk = () => {
+  change(() => ({ atWork: false }));
+  go('');
 };

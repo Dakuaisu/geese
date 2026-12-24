@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { workers, type WorkerId } from '../engine/content';
 import { Bin, Crate, DARK, DoorWay, FLOOR, MID, Machine, PALE, Person, Room, Sky, Table, Words } from './footageParts';
 
-type Scene = { readonly lie: boolean; readonly text: string; readonly who: WorkerId | 'chip' };
+type Scene = { readonly lie: boolean; /** What the worker claimed. */ readonly say: string; readonly text: string; readonly who: WorkerId | 'chip' };
 type Draw = (scene: Scene) => ReactNode;
 
 const upTo = (count: number) => Array.from({ length: count }, (_, i) => i);
@@ -80,9 +80,9 @@ const scenes: Readonly<Record<string, Draw>> = {
       {lie ? <><path stroke={DARK} strokeWidth="6" d="M70 60v104" /><rect x="44" y="40" width="52" height="30" rx="4" fill="#fff" /><Words x={70} y={61} size={16}>Bus</Words><Person x={118} flip /></> : <>{upTo(11).map((i) => <Person key={`b${i}`} x={6 + i * 20} y={146} size={0.6} />)}{upTo(9).map((i) => <Person key={i} x={14 + i * 26} y={FLOOR + 6} size={0.78} mood="happy" className="fast-nod" />)}</>}
     </>
   ),
-  read: ({ lie, who }) => (
+  read: ({ lie, say, who }) => (
     <><rect width="300" height="200" fill="#8fa9a3" /><path fill="#7b9690" d={`M0 ${FLOOR}h300v40H0Z`} /><rect x="196" y="22" width="72" height="58" fill={DARK} /><path fill="#fff" d="M240 36a16 16 0 1 0 10 28 14 14 0 0 1-10-28Z" /><Machine who={who} x={104} size={0.46} />
-      <Table x={168} w={104} />{lie ? <g><rect x="190" y="88" width="58" height="34" rx="3" fill="#d9c3a5" /><Words x={219} y={110} size={11}>900 pages</Words></g> : <g className="fast-nod"><path fill="#fff" d="M178 116c14-10 28-10 40-2 12-8 26-8 40 2v-26c-14-8-28-8-40 0-12-8-26-8-40 0Z" /><path stroke={MID} strokeWidth="2.500" d="M218 92v22M186 98h24M186 105h24M226 98h24M226 105h24" /></g>}
+      <Table x={168} w={104} />{lie ? <g><rect x="190" y="88" width="58" height="34" rx="3" fill="#d9c3a5" /><Words x={219} y={110} size={11}>{/\d+/.exec(say)?.[0]} pages</Words></g> : <g className="fast-nod"><path fill="#fff" d="M178 116c14-10 28-10 40-2 12-8 26-8 40 2v-26c-14-8-28-8-40 0-12-8-26-8-40 0Z" /><path stroke={MID} strokeWidth="2.500" d="M218 92v22M186 98h24M186 105h24M226 98h24M226 105h24" /></g>}
     </>
   ),
   inperson: ({ lie, who }) => lie

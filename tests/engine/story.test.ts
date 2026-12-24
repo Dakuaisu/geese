@@ -136,6 +136,14 @@ describe('the evening', () => {
     expect(signOff.many).toContain(signOffLine(finishDay({ ...workday(4), geese: flock(7), sitting: {} }, { catching: false })));
   });
 
+  it('doesn’t say one goose went home when two did', () => {
+    // On even days the first clean line comes up.
+    const whistled = finishDay({ ...workday(14), items: ['whistle'], geese: flock(5), sitting: {} }, { catching: true });
+    expect(whistled.tally).toMatchObject({ arrived: 0, wentHome: 2 });
+    expect(signOffLine(whistled)).toBe(signOff.clean[1]);
+    expect(signOffLine(finishDay({ ...workday(14), geese: flock(5), sitting: {} }, { catching: true }))).toBe(signOff.clean[0]);
+  });
+
   it('counts the days since the last goose', () => {
     expect(daysSinceGoose(start('story', 'x'))).toBe(1);
     const day2 = play(finishDay(play(start('story', 'x'), { type: 'next' }), { catching: true }), { type: 'next' });

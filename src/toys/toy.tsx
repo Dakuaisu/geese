@@ -19,6 +19,9 @@ export type ToyProps = {
 
 type Offset = { readonly x: number; readonly y: number };
 
+/** A finger, a pen or the left button. The right one opens a menu, and on a Mac so does the left one with Control held. */
+export const isMainButton = ({ button, ctrlKey }: PointerEvent) => button === 0 && !ctrlKey;
+
 /** Follows a finger or a mouse, in the units of the drawing. Letting go anywhere counts: the result never depends on skill. */
 export function useDrag(onDrop: () => void) {
   const from = useRef<{ x: number; y: number; scale: number } | null>(null);
@@ -35,6 +38,7 @@ export function useDrag(onDrop: () => void) {
     offset, held,
     handlers: {
       onPointerDown(event: PointerEvent<HTMLElement>) {
+        if (!isMainButton(event)) return;
         const drawing = event.currentTarget.querySelector('svg')?.getScreenCTM();
         from.current = { x: event.clientX, y: event.clientY, scale: drawing?.a || 1 };
         setHeld(true);

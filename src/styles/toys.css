@@ -48,8 +48,8 @@
 .bath-duck { transform: translate(var(--x), var(--y)) rotate(var(--r)); animation: fall-in .85s var(--wait) cubic-bezier(.4, 0, .5, 1) backwards; }
 .bath-duck[data-fate='melts'] { animation: fall-in .7s var(--wait) backwards, vanish .3s 1.15s forwards; transform: translate(170px, 140px); }
 .water { transition: fill .7s .8s; }
-.toy[data-playing] .water[data-stained] { fill: #e6c73a; }
-.toy[data-playing] .water[data-soup] { fill: #b98a55; }
+.water[data-stained] { fill: #e6c73a; }
+.water[data-soup] { fill: #b98a55; }
 .ducks.pale { animation: go-pale .6s .8s both; }
 .big-duck { transform: translate(170px, 158px); animation: swell .4s 1.2s var(--overshoot) backwards; }
 .sunk-box { transform: translate(170px, 212px); animation: plunge .9s cubic-bezier(.4, 0, .4, 1) backwards; }

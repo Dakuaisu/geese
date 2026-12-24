@@ -27,7 +27,7 @@ type AskingProps = { readonly ask: Ask; readonly shown: State; readonly session:
 export function Asking({ ask, shown, session, onClose }: AskingProps) {
   const answer = (act: () => void) => () => { onClose(); act(); };
   switch (ask.about) {
-    case 'home': return <Question text={homeQuestion(shown)} yes="Go home" no="Stay" onNo={onClose} onYes={answer(() => session.perform({ type: 'goHome' }))} />;
+    case 'home': return <Question text={homeQuestion(shown)} yes="Go home" no="Stay" final onNo={onClose} onYes={answer(() => session.perform({ type: 'goHome' }))} />;
     case 'storeroom': return minutesLeft(shown) < STOREROOM_MINUTES
       ? <Question text="There’s no time to open the storeroom." no="Leave it" onYes={onClose} onNo={onClose} />
       : <Question text={storeroom.ask} yes="Open it" no="Leave it" onNo={onClose} onYes={answer(() => session.perform({ type: 'openStoreroom' }))} />;
@@ -46,9 +46,11 @@ export function Reading({ stage, onRead }: { readonly stage: Stage; readonly onR
   if (missed) {
     return (
       <Dialog className="missed-slip" label={missed.stopped ? 'The door chain kept a goose out' : 'A goose got in'} onClose={onRead}>
-        {missed.stopped && <p className="aside">A goose tried the door. The chain held.</p>}
-        <MissedLines missed={missed} />
-        <button className="button" autoFocus onClick={onRead}>OK</button>
+        <div className="missed-paper">
+          {missed.stopped && <p className="aside">A goose tried the door. The chain held.</p>}
+          <MissedLines missed={missed} />
+          <button className="button" data-first onClick={onRead}>OK</button>
+        </div>
       </Dialog>
     );
   }

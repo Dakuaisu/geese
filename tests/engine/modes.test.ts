@@ -1,7 +1,7 @@
 // Today's shift, a friend's report and overtime.
 import { describe, expect, it } from 'vitest';
-import { DAY_START, VERSION, dealDaily, dealOvertime, toolIds } from '../../src/engine/content';
-import { act, fits, lied, marks, readLink, start, writeLink, type State } from '../../src/engine';
+import { DAY_START, VERSION, claims, dealDaily, dealFriend, dealOvertime, random, toolIds } from '../../src/engine/content';
+import { act, fits, lied, marks, readLink, sayAlone, seedFor, start, writeLink, type State } from '../../src/engine';
 import { bringLie, desk, finishDay, flock, play, prove, slots } from './helpers';
 
 describe('Today’s shift', () => {
@@ -43,6 +43,17 @@ describe('a friend’s report', () => {
     expect(play(prove(state), { type: 'sendBack' })).toMatchObject({ phase: 'done', geese: [], pile: [{ fate: 'caught' }] });
     expect(play(state, { type: 'approve' })).toMatchObject({ phase: 'done', geese: [{ kind: 'code' }], pile: [{ fate: 'approved' }] });
     expect(play(state, { type: 'sendBack' })).toMatchObject({ phase: 'work', tray: [0] });
+  });
+
+  it('says exactly what was picked, whatever order it was picked in', () => {
+    const r = random('writing');
+    for (let i = 0; i < 400; i++) {
+      const claimIds = r.shuffle(claims).slice(0, 3).map((claim) => claim.id);
+      const picked = claimIds.map((id) => sayAlone('todd', id, `w${i}`));
+      const seed = seedFor('todd', claimIds, `w${i}`);
+      expect(dealFriend({ worker: 'todd', claimIds, lie: claimIds[1] ?? '', seed }).claims.map((claim) => claim.say)).toEqual(picked);
+      expect(readLink(writeLink({ worker: 'todd', claimIds, lie: claimIds[1] ?? '', seed, name: '' }))?.seed).toBe(seed);
+    }
   });
 
   it('survives the trip through a link', () => {

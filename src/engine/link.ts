@@ -1,5 +1,5 @@
 // A friend's report, packed into a link. Links come from anywhere, so everything is checked on the way in.
-import { VERSION, claims, workers, type FriendDeal, type WorkerId } from './content';
+import { VERSION, claims, dealFriend, workers, type FriendDeal, type WorkerId } from './content';
 
 export const NAME_LENGTH = 16;
 const CODE_LENGTH = 600;
@@ -11,7 +11,21 @@ const isClaimId = (value: unknown): value is string => claims.some((claim) => cl
 const isSeed = (value: unknown): value is string | number =>
   (typeof value === 'string' && value.length > 0 && value.length <= 64) || Number.isFinite(value);
 
-export const nameLength = (name: string) => [...name].length;
+const nameLength = (name: string) => [...name].length;
+
+/** What a claim says when it's the only one, which is how it's picked. */
+export const sayAlone = (worker: WorkerId, id: string, seed: string) => dealFriend({ worker, claimIds: [id], lie: id, seed }).claims[0]?.say ?? '';
+
+const TRIES = 20_000;
+/** The numbers in a claim depend on the claims before it, so three together can say something else. This finds a seed that keeps the words they were picked for. */
+export function seedFor(worker: WorkerId, claimIds: readonly string[], seed: string): string {
+  const picked = claimIds.map((id) => sayAlone(worker, id, seed));
+  for (let i = 0; i < TRIES; i++) {
+    const next = `${seed}.${i}`;
+    if (dealFriend({ worker, claimIds, lie: '', seed: next }).claims.every(({ say }, at) => say === picked[at])) return next;
+  }
+  return seed;
+}
 
 export function writeLink({ worker, claimIds, lie, seed, name }: FriendReport): string {
   const bytes = new TextEncoder().encode(JSON.stringify([VERSION, worker, claimIds, lie, seed, name]));

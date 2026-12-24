@@ -7,6 +7,8 @@ export function Dialog({ label, className = '', onClose, children }: Props) {
   useEffect(() => {
     const dialog = ref.current;
     dialog?.showModal();
+    // Browsers pick the first button, whatever it does.
+    dialog?.querySelector<HTMLElement>('[data-first]')?.focus({ preventScroll: true });
     return () => dialog?.close();
   }, []);
   return (
@@ -16,14 +18,22 @@ export function Dialog({ label, className = '', onClose, children }: Props) {
   );
 }
 
-type QuestionProps = { readonly text: string; readonly yes?: string | undefined; readonly no: string; readonly onYes: () => void; readonly onNo: () => void };
-export function Question({ text, yes, no, onYes, onNo }: QuestionProps) {
+type QuestionProps = {
+  readonly text: string;
+  readonly yes?: string | undefined;
+  readonly no: string;
+  /** Yes can't be undone, so pressing Enter twice says no. */
+  readonly final?: boolean;
+  readonly onYes: () => void;
+  readonly onNo: () => void;
+};
+export function Question({ text, yes, no, final = false, onYes, onNo }: QuestionProps) {
   return (
     <Dialog label={text} onClose={onNo}>
       <p>{text}</p>
       <div className="answers">
         {yes && <button className="button" onClick={onYes}>{yes}</button>}
-        <button className="button plain" onClick={onNo}>{no}</button>
+        <button className="button plain" data-first={final || undefined} onClick={onNo}>{no}</button>
       </div>
     </Dialog>
   );

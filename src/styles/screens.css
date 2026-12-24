@@ -16,12 +16,15 @@
 .dialog::backdrop { background: rgb(23 73 77 / .45); }
 .answers { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
 .answers .button { flex: 1 1 8em; }
-.missed-slip { width: min(25em, calc(100vw - 32px)); padding: 22px 24px 26px; border-radius: 0; font: 400 calc(var(--text) * clamp(16px, 19 * var(--u), 28px)) / 1.45 var(--mono); transform: rotate(-1deg); animation: print .5s steps(7) both; clip-path: inset(0); }
+/* The slip starts below the wall, so the goose can be seen. If it needs more room it moves up, and if it needs even more it scrolls. OK never leaves the screen. */
+.missed-slip[open] { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 16px 16px max(16px, env(safe-area-inset-bottom)); overflow: hidden; background: none; animation: none; }
+.missed-slip::before { content: ''; flex: 0 1 calc(43dvh + 28 * var(--u)); }
+:root[data-layout='phone'] .missed-slip::before { flex-basis: calc(var(--wall) + 24px); }
 .missed-slip::backdrop { background: none; }
-.missed-slip { margin-top: calc(43dvh + 44 * var(--u)); }
-:root[data-layout='phone'] .missed-slip { margin-top: calc(var(--wall) + 40px); }
-.missed-slip p + p { margin-top: .8em; }
-.missed-slip .button { display: flex; width: 100%; margin-top: 20px; font-family: var(--text-font); }
+.missed-paper { flex: none; width: min(25em, 100%); max-height: 100%; padding: 22px 24px 26px; overflow-y: auto; background: #fff; font: 400 calc(var(--text) * clamp(16px, 19 * var(--u), 28px)) / 1.45 var(--mono); transform: rotate(-1deg); animation: print .5s steps(7) both; clip-path: inset(0); }
+.missed-paper p + p { margin-top: .8em; }
+/* The shadows hide the words that scroll past behind it. */
+.missed-paper .button { position: sticky; bottom: 0; display: flex; width: 100%; margin-top: 20px; font-family: var(--text-font); box-shadow: 0 0 0 10px #fff, 0 20px 0 10px #fff; }
 .aside { color: var(--grey); }
 .susan-dialog { text-align: center; }
 :root .susan-dialog .worker { position: static; width: 190px; height: auto; margin: 0 auto; translate: none; animation: roll-in .5s; }

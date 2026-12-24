@@ -1,14 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { button, claim, noSidewaysScrolling, startWork, watch } from './helpers';
-
-const save = (more: object = {}) => ({
-  shape: 1, atWork: false, picks: {}, games: {},
-  earned: { met: true, taught: 3, daysDone: 6, seen: ['count', 'people', 'place'], shifts: {}, bestOvertime: 4 },
-  settings: { sound: true, volume: 0.6, text: 100, lessMotion: true, quickTools: false },
-  ...more,
-});
-const remember = (page: Page, saved: object) => page.addInitScript((text) => { if (!localStorage.getItem('geese:v1')) localStorage.setItem('geese:v1', text); }, JSON.stringify(saved));
+import { button, claim, noSidewaysScrolling, remember, save, startWork, watch } from './helpers';
 
 async function isWellMade(page: Page) {
   await noSidewaysScrolling(page);

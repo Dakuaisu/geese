@@ -57,9 +57,9 @@ export function createSession(first: State, { keep, keepPick, picked, tempo }: O
     else timer = setTimeout(step, beat.ms);
   }
 
-  /** Jumps to the end of whatever is moving, but not past something the player has to read. */
-  function skip() {
-    if (status !== 'playing') return;
+  /** Jumps to the end of whatever is moving, but not past something the player has to read. True if anything was moving. */
+  function skip(): boolean {
+    if (status !== 'playing') return false;
     clearTimeout(timer);
     status = 'idle';
     let now = stage;
@@ -70,6 +70,7 @@ export function createSession(first: State, { keep, keepPick, picked, tempo }: O
       if (beat.ms === 'read') status = 'reading';
     }
     show(now);
+    return true;
   }
 
   function perform(action: Action, lead: readonly Beat[] = []): boolean {
@@ -105,12 +106,11 @@ export function createSession(first: State, { keep, keepPick, picked, tempo }: O
     stage: () => stage,
     state: () => state,
     perform,
-    skip,
 
-    /** Every tap and key comes through here first. It counts straight away, and skips whatever is moving. */
-    press() {
+    /** Every tap and key comes through here first. It counts straight away, and skips whatever is moving. True if anything was. */
+    press(): boolean {
       tapIsSpent = status === 'playing' && (stage.stamp !== null || stage.paper === 'none' || stage.paper === 'leaving');
-      skip();
+      return skip();
     },
     release() {
       tapIsSpent = false;
@@ -140,6 +140,12 @@ export function createSession(first: State, { keep, keepPick, picked, tempo }: O
       const { toy } = stage;
       if (!toy || toy.playing) return;
       perform({ type: 'check', claim: toy.claim, tool: toy.tool }, [{ ms: tempo().calm ? CALM_TOY_MS : TOY_MS, change: { toy: { ...toy, playing: true } } }]);
+    },
+    /** The toy has shown everything it had to, so the slip can print now. */
+    finishToy() {
+      if (status !== 'playing' || !stage.toy?.playing) return;
+      clearTimeout(timer);
+      step();
     },
     stare(staring: boolean) {
       if (stage.staring !== staring && status !== 'playing') set({ staring });

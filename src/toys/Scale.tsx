@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import type { Claim } from '../engine/content';
 import { playSound } from '../sound/player';
 import { ToyFrame, useDrag, useSteps, type ToyProps } from './toy';
 
@@ -10,6 +11,13 @@ const WEIGHED: Readonly<Record<string, number>> = { full: 3, bigger: 2 };
 function readings(id: string, text: string): readonly Reading[] {
   const found = [...text.matchAll(/([\d.]+) (kg|g)\b/g)].map(([, amount, unit]): Reading => ({ amount: Number(amount), unit: unit === 'kg' ? 'kg' : 'g' }));
   return found.slice(0, WEIGHED[id] ?? 1);
+}
+
+/** What the dial goes up to. It depends on what the worker says, never on what's really there. Anything heavier pins the needle. */
+function dialFor({ id, say }: Claim, unit: Reading['unit'] | undefined): number {
+  if (unit === 'g') return 120;
+  const ducks = id === 'packed' ? Number(/\d+/.exec(say)?.[0]) : 0;
+  return ducks > 240 ? 24 : 12;
 }
 
 const SWEEP = 270;
@@ -41,8 +49,7 @@ export function Scale({ claim, text, playing, play, calm }: ToyProps) {
   const weighed = readings(claim.id, text);
   const step = useSteps(playing, weighed.length, 560, calm);
   const reading = weighed[Math.max(0, step)];
-  const heaviest = Math.max(...weighed.map(({ amount }) => amount));
-  const most = reading?.unit === 'g' ? (heaviest > 120 ? 1000 : 120) : (heaviest > 12 ? 24 : 12);
+  const most = dialFor(claim, reading?.unit);
   const part = step < 0 || !reading ? 0 : Math.min(1, reading.amount / most);
   useEffect(() => { if (step >= 0) playSound('scale'); }, [step]);
 

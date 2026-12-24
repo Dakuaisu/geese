@@ -2,7 +2,7 @@ import { DeskItems } from '../desk/Tray';
 import { daysSinceGoose } from '../engine';
 import { daily, guide } from '../engine/content';
 import { openStory } from '../play/games';
-import { geeseIn, gotIn, shiftOn } from '../play/shift';
+import { geeseIn, gotIn, shiftOn, unfinishedShift } from '../play/shift';
 import { go } from '../route';
 import { change, useSave } from '../save';
 import { count, dayName, geese } from './dayNames';
@@ -11,19 +11,21 @@ import { QuietOffice, QuietSign } from './QuietOffice';
 export const OVERTIME_AFTER = 5;
 
 export function FrontDesk() {
-  const { games: { story, today, overtime }, earned } = useSave();
+  const save = useSave();
+  const { games: { story, overtime }, earned } = save;
   const list = story?.geese ?? [];
   const shift = shiftOn(new Date());
   const played = earned.shifts[shift];
+  const waiting = unfinishedShift(save, shift);
   const shiftNote = () => {
+    if (waiting) return `Shift ${waiting.day}. ${waiting.tray.length} left.`;
     if (played) return gotIn(geeseIn(played));
-    if (today?.phase === 'work' && today.day === shift) return `Shift ${shift}. ${today.tray.length} left.`;
     return `Shift ${shift}. ${daily.reports} reports.`;
   };
-  const hasOvertime = earned.daysDone >= OVERTIME_AFTER;
+  const hasOvertime = earned.daysDone >= OVERTIME_AFTER || Boolean(overtime);
   const goToWork = () => {
     openStory();
-    change({ atWork: true });
+    change(() => ({ atWork: true }));
   };
   return (
     <QuietOffice

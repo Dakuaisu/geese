@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import type { Kind } from '../engine/content';
 import { playSound } from '../sound/player';
 import { cssVars } from '../ui/Art';
+import { isCalm } from '../ui/layout';
 import type { Bird } from './useFlock';
 import { GooseArt, type Pose } from './GooseArt';
 
@@ -58,14 +59,14 @@ export function CaughtGoose({ kind, leaving, onTheLeft }: { readonly kind: Kind;
   );
 }
 
-/** Not a goose, officially. It follows the pointer, slowly. */
+/** Not a goose, officially. It follows the pointer, slowly. With less motion it can't walk there, so it stays put like the geese. */
 export function Gosling() {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const follow = (event: PointerEvent) => {
       const gosling = ref.current;
       const wall = gosling?.parentElement?.getBoundingClientRect();
-      if (!gosling || !wall) return;
+      if (!gosling || !wall || isCalm()) return;
       const x = Math.min(96, Math.max(4, ((event.clientX - wall.left) / wall.width) * 100));
       const before = Number(gosling.style.getPropertyValue('--x'));
       if (Math.abs(x - before) < 3) return;

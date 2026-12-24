@@ -52,7 +52,7 @@ export function Tub({ claim, text, playing, play, calm }: ToyProps) {
   return (
     <ToyFrame name="tub" hint={wholeBox ? 'Drop it in the bath' : 'Tip them in the bath'} describe="A bathtub full of water, with a crate of ducks above it" box="0 0 340 300" {...{ playing, play, drag }}>
       <path fill="#e6f6f8" d="M38 104h264v104c0 40-20 62-60 62H98c-40 0-60-22-60-62Z" />
-      <path className="water" data-stained={(id === 'paint' && lie) || undefined} data-soup={(wholeBox && lie) || undefined} fill="#6fc3cb" d="M38 140c15-9 24 6 38 0s24 6 38 0 24 6 38 0 24 6 38 0 24 6 38 0 24 6 38 0 22 4 36 0v68c0 40-20 62-60 62H98c-40 0-60-22-60-62Z" />
+      <path className="water" data-stained={(playing && id === 'paint' && lie) || undefined} data-soup={(playing && wholeBox && lie) || undefined} fill="#6fc3cb" d="M38 140c15-9 24 6 38 0s24 6 38 0 24 6 38 0 24 6 38 0 24 6 38 0 24 6 38 0 22 4 36 0v68c0 40-20 62-60 62H98c-40 0-60-22-60-62Z" />
       {id === 'melt' && <g className="steam" fill="none" stroke="#fff" strokeWidth="7" strokeLinecap="round"><path d="M96 96c-12-14 12-22 0-38" /><path d="M250 92c-12-14 12-22 0-38" /></g>}
       {playing && !wholeBox && <g className={id === 'paint' && lie ? 'ducks pale' : 'ducks'}><Ducks {...{ id, lie, text }} /></g>}
       {playing && id === 'melt' && lie && <g className="big-duck"><g transform="translate(-72 -92) scale(1.25)"><use href="#duck" /></g></g>}

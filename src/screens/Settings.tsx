@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { closeAll } from '../play/games';
 import { go } from '../route';
 import { changeSettings, startAgain, textSizes, useSave, type Settings as SettingsData } from '../save';
 import { playSound } from '../sound/player';
@@ -52,8 +51,8 @@ export function Settings() {
       </div>
       {asking && (
         <Question
-          text="Forget the story, the geese and the field guide, and start again on Monday?" yes="Start again" no="Keep going" onNo={() => setAsking(false)}
-          onYes={() => { closeAll(); startAgain(); go(''); }}
+          text="Forget the story, the geese and the field guide, and start again on Monday?" yes="Start again" no="Keep going" final onNo={() => setAsking(false)}
+          onYes={() => { startAgain(); go(''); }}
         />
       )}
     </Page>

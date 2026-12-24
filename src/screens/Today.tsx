@@ -3,8 +3,8 @@ import { daily } from '../engine/content';
 import type { State } from '../engine';
 import { openShift } from '../play/games';
 import type { Session } from '../play/session';
-import { geeseIn, gotIn, marksOf, resultText, shiftOn } from '../play/shift';
-import { go } from '../route';
+import { geeseIn, gotIn, marksOf, resultText, shiftOn, unfinishedShift } from '../play/shift';
+import { toFrontDesk } from '../route';
 import { getSave, useSave } from '../save';
 import { Art } from '../ui/Art';
 import { ShareButton } from '../ui/ShareButton';
@@ -24,10 +24,9 @@ const sign = (shown: State): SignText => ({
   pill: <>Shift <b>{shown.day}</b></>,
 });
 
-/** A shift started just before midnight can still be finished after it. Anything older has gone. */
 const unfinished = (today: number): Session | null => {
-  const saved = getSave().games.today;
-  return saved?.phase === 'work' && today - saved.day <= 1 && today >= saved.day ? openShift(saved.day) : null;
+  const saved = unfinishedShift(getSave(), today);
+  return saved && openShift(saved.day);
 };
 
 export function Today() {
@@ -61,7 +60,7 @@ export function Today() {
 
 function Shift({ session, today, onStart }: { readonly session: Session; readonly today: number; readonly onStart: () => void }) {
   const { shown } = useSyncExternalStore(session.subscribe, session.stage);
-  if (shown.phase !== 'done') return <Play session={session} sign={sign} onLeave={() => go('')} />;
+  if (shown.phase !== 'done') return <Play session={session} sign={sign} onLeave={toFrontDesk} />;
   return <Result shift={shown.day} today={today} marked={marksOf(shown)} state={shown} onStart={onStart} />;
 }
 
@@ -84,7 +83,7 @@ function Result({ shift, today, marked, state, onStart }: ResultProps) {
         <p>{nextIsReady ? `Shift ${today} is ready.` : `Shift ${shift + 1} starts at midnight.`}</p>
         <div className="answers">
           {nextIsReady && <button className="button" onClick={onStart}>Start shift {today}</button>}
-          <button className="button plain" onClick={() => go('')}>Front desk</button>
+          <button className="button plain" onClick={toFrontDesk}>Front desk</button>
         </div>
       </section>
     </QuietOffice>

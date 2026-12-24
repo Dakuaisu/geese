@@ -2,7 +2,7 @@ import { useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { readLink, type State } from '../engine';
 import { openFriend } from '../play/games';
 import type { Session } from '../play/session';
-import { go } from '../route';
+import { go, toFrontDesk } from '../route';
 import { getSave, useSave } from '../save';
 import { MissedList } from './Evening';
 import { Play, type SignText } from './Play';
@@ -14,7 +14,7 @@ const quietSign = <QuietSign above="Lies in this report" big={1} below="A friend
 export function FromFriend({ code }: { readonly code: string }) {
   const friend = useMemo(() => readLink(code), [code]);
   const { earned } = useSave();
-  const [session, setSession] = useState(() => (friend && getSave().games.friend?.seed === code ? openFriend(code) : null));
+  const [session, setSession] = useState(() => (friend && getSave().games[`from/${code}`] ? openFriend(code) : null));
 
   if (!friend) {
     return (
@@ -44,7 +44,7 @@ function outcome(shown: State, name: string): ReactNode {
 
 function Theirs({ session, name }: { readonly session: Session; readonly name: string }) {
   const { shown } = useSyncExternalStore(session.subscribe, session.stage);
-  if (shown.phase !== 'done') return <Play session={session} sign={sign} from={name || 'a friend'} onLeave={() => go('')} />;
+  if (shown.phase !== 'done') return <Play session={session} sign={sign} from={name || 'a friend'} onLeave={toFrontDesk} />;
   return (
     <QuietOffice geese={shown.geese} sign={quietSign}>
       <section className="start-card result" aria-labelledby="start-title">
@@ -52,7 +52,7 @@ function Theirs({ session, name }: { readonly session: Session; readonly name: s
         <MissedList missed={shown.tally.missed} />
         <div className="answers">
           <button className="button" autoFocus onClick={() => go('write')}>Send one back</button>
-          <button className="button plain" onClick={() => go('')}>Front desk</button>
+          <button className="button plain" onClick={toFrontDesk}>Front desk</button>
         </div>
       </section>
     </QuietOffice>

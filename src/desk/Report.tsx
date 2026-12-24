@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { workers, type Kind } from '../engine/content';
-import { fits, minutesLeft, type Job, type Slot, type State } from '../engine';
+import { fits, hasUnchecked, type Job, type Slot, type State } from '../engine';
 import { slipKey, type Stage } from '../play/stage';
 import { Art, cssVars } from '../ui/Art';
 import { Hand } from './Hand';
@@ -25,12 +25,13 @@ function Notebook({ shown, job }: { readonly shown: State; readonly job: Job }) 
   );
 }
 
-function closingNote({ closing, tray, ...state }: State): string | null {
+function closingNote(shown: State): string | null {
+  const { closing, tray } = shown;
   if (closing === null) return null;
   const waiting = tray.length - 1;
   const chip = waiting > 0 ? ` Chip will sign the other ${waiting === 1 ? 'one' : waiting}.` : '';
   if (closing === 'door') return `Going home. Stamp this one first.${chip}`;
-  const reason = minutesLeft({ closing, tray, ...state }) < 30 ? 'There’s no time to check anything else.' : 'There’s nothing left to check.';
+  const reason = hasUnchecked(shown) ? 'There’s no time to check anything else.' : 'There’s nothing left to check.';
   return `${reason} Stamp this one.${chip}`;
 }
 
@@ -49,10 +50,12 @@ export function Report({ stage, job, from, showHand, crossing, onPick }: Props) 
   const report = shown.tray[0] ?? 0;
   const note = closingNote(shown);
   const scroller = useRef<HTMLOListElement>(null);
-  // Bring the new slip into view, for reports that scroll inside themselves.
+  // Bring a new slip into view, for reports that scroll inside themselves.
+  const printed = useRef(job.slips.length);
   useEffect(() => {
-    if (stage.printing) scroller.current?.querySelector('[data-printing]')?.scrollIntoView({ block: 'nearest' });
-  }, [stage.printing]);
+    if (job.slips.length > printed.current) scroller.current?.querySelector('[data-newest]')?.scrollIntoView({ block: 'nearest' });
+    printed.current = job.slips.length;
+  }, [job.slips.length]);
 
   return (
     <article className="report" data-paper={stage.paper} aria-labelledby="report-title">
@@ -78,7 +81,7 @@ export function Report({ stage, job, from, showHand, crossing, onPick }: Props) 
                   {claim.sticker && <span className="sticker"><Art name="sticker" box="0 0 60 60" />Checked by AutoLGTM</span>}
                 </button>
                 {slips.length > 0 && (
-                  <div className="slips">{slips.map((slip) => <Slip key={slip.tool} slip={slip} printing={stage.printing === slipKey(report, slot, slip.tool)} />)}</div>
+                  <div className="slips">{slips.map((slip) => <Slip key={slip.tool} slip={slip} newest={slip === job.slips.at(-1)} printing={stage.printing === slipKey(report, slot, slip.tool)} />)}</div>
                 )}
               </li>
             );
