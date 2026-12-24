@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import { App } from './app';
 import { watchKeyboard } from './play/keys';
+import { Broken } from './screens/Broken';
 import { listenForFirstTap } from './sound/player';
 import './styles/base.css';
 import './styles/room.css';
@@ -17,4 +18,4 @@ watchKeyboard();
 listenForFirstTap();
 
 const root = document.getElementById('root');
-if (root) createRoot(root).render(<><Sprites /><App /><Toast /></>);
+if (root) createRoot(root).render(<><Sprites /><Broken><App /></Broken><Toast /></>);

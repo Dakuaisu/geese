@@ -136,6 +136,14 @@ test('the game works when storage is blocked', async ({ page, baseURL }) => {
   isFine();
 });
 
+test('a saved game that can’t be read doesn’t lock the player out', async ({ page }) => {
+  await remember(page, save({ atWork: true, games: { story: { phase: 'work', nonsense: true } } }));
+  await page.goto('./');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('That wasn’t you');
+  await button(page, 'Start again').click();
+  await expect(page.getByText('Welcome to Puddle.')).toBeVisible();
+});
+
 test('only one key is ever used in storage', async ({ page }) => {
   await page.goto('./');
   await page.evaluate(() => localStorage.setItem('someone-else', 'theirs'));
