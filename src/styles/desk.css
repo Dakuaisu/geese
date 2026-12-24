@@ -109,7 +109,7 @@
 @keyframes shake-again { 0%, 100% { transform: none; } 25% { transform: translate(-4px, 2px); } 60% { transform: translate(4px, -1px); } 80% { transform: translate(-2px, 1px); } }
 
 :root[data-layout='mid'] {
-  .desk { grid-template-columns: 178px minmax(0, 1fr) 128px; gap: 14px; padding: 16px 14px 18px; border-top-width: 10px; }
+  .desk { grid-template-columns: calc(178px * var(--text)) minmax(0, 1fr) calc(128px * var(--text)); gap: 14px; padding: 16px 14px 18px; border-top-width: 10px; }
   .shelf { width: 100%; grid-auto-rows: minmax(0, 128px); gap: 8px; }
   .shelf .tool { font-size: calc(var(--text) * 15px); }
   .paper { padding: 18px 18px 16px; }
@@ -137,9 +137,9 @@
 
 :root[data-layout='phone'] {
   .desk { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto auto; gap: 10px; padding: 12px 12px max(14px, env(safe-area-inset-bottom)); border-top-width: 8px; }
-  .middle { grid-row: 1; }
-  .left { grid-row: 2; margin: 0 -12px; }
-  .right { grid-row: 3; align-items: stretch; }
+  .middle { grid-area: 1 / 1; }
+  .left { grid-area: 2 / 1; margin: 0 -12px; }
+  .right { grid-area: 3 / 1; align-items: stretch; }
   .shelf { display: flex; width: 100%; height: auto; gap: 2px; justify-content: safe center; padding: 4px 6px 2px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
   .tool { flex: 0 0 auto; width: max-content; min-width: calc(84px * max(1, var(--text) * .9)); grid-template-rows: 60px auto auto; padding: 4px 3px; }
   .tool svg.art { width: 78px; }
@@ -164,7 +164,7 @@
   .sign-off { display: none; }
   .mark { right: 18px; bottom: 14px; font-size: 44px; }
   .stamps { gap: 10px; margin: 0; }
-  .stamp { flex: 1; display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 60px; padding: 4px; border-radius: 9px; background: var(--c); }
+  .stamp { flex: 1; font-size: min(calc(var(--text) * 21px), 6vw); white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 60px; padding: 4px; border-radius: 9px; background: var(--c); }
   .stamp svg { width: 36px; }
   .stamp:hover svg { transform: none; }
   .desk-items { position: absolute; z-index: 4; right: 6px; bottom: 0; gap: 3px; pointer-events: none; }

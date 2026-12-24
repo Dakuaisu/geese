@@ -7,6 +7,7 @@ import './styles/room.css';
 import './styles/desk.css';
 import './styles/toys.css';
 import './styles/screens.css';
+import './styles/calm.css';
 import { Sprites } from './ui/Art';
 import { watchLayout } from './ui/layout';
 

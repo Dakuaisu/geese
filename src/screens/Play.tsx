@@ -4,7 +4,7 @@ import { Report } from '../desk/Report';
 import { Shelf, lookOf } from '../desk/Shelf';
 import { Stamps } from '../desk/Stamps';
 import { TAKEOVER, mornings, type Kind, type ToolId } from '../engine/content';
-import { fits, isBlocked, onDesk, price, storeroomKnocks, toolsToday, type Slot, type State } from '../engine';
+import { fits, fullPrice, isBlocked, onDesk, storeroomKnocks, toolsToday, type Slot, type State } from '../engine';
 import type { Session } from '../play/session';
 import { useSkipping, useWorkKeys } from '../play/keys';
 import { useFlock } from '../room/useFlock';
@@ -81,8 +81,9 @@ export function Play({ session, sign, from, onLeave }: Props) {
   const pickTool = (tool: ToolId) => {
     if (tool === 'tub') teach(2);
     const look = lookOf(session.stage(), tool);
-    if (look === 'goose') setAsk({ about: 'goose', tool });
-    else if (look !== 'no-time') session.pickTool(tool);
+    if (look === 'no-time') return;
+    if (isBlocked(session.state(), tool)) setAsk({ about: 'goose', tool });
+    else session.pickTool(tool);
   };
   const stamp = (action: 'approve' | 'sendBack') => {
     if (!working || stage.toy) return;
@@ -96,7 +97,7 @@ export function Play({ session, sign, from, onLeave }: Props) {
 
   const lit = stage.claim === null || !job ? [] : toolsToday(shown).filter((tool) => fits(job, stage.claim ?? 0, tool));
   const costTool = toy?.tool ?? pointedAt ?? stage.tool ?? (lit.length === 1 ? lit[0] : undefined);
-  const cost = working && costTool && !stage.printing && !toy?.playing ? price(shown, costTool) : 0;
+  const cost = working && costTool && !stage.printing && !toy?.playing ? fullPrice(shown, costTool) : 0;
 
   const guests: Partial<Record<ToolId, Kind>> = {};
   const swimmer = flock.at('tub');

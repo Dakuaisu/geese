@@ -87,11 +87,12 @@ export function ToyFrame({ name, hint, describe, box, playing, play, drag, child
   return (
     <button
       ref={ref} className={`toy toy-${name}`} data-playing={playing || undefined} data-held={drag?.held || undefined}
-      aria-label={`${hint}. ${describe}`} onClick={play} {...drag?.handlers}
+      onClick={play} {...drag?.handlers}
     >
       <svg className="toy-art" viewBox={box} aria-hidden="true" style={cssVars({ '--dx': `${drag?.offset.x ?? 0}px`, '--dy': `${drag?.offset.y ?? 0}px` })}>{children}</svg>
       {over && <span className="toy-over" aria-hidden="true">{over}</span>}
-      <span className="toy-hint" aria-hidden="true">{hint}</span>
+      <span className="toy-hint">{hint}</span>
+      <span className="out-loud">. {describe}.</span>
     </button>
   );
 }

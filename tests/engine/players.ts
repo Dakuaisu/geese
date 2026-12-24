@@ -1,6 +1,6 @@
 // Players made of code. They use the real engine, the same way the screen does.
-import { SHOO_MINUTES, random, toolIds, workers, type Random, type ToolId } from '../../src/engine/content';
-import { act, fits, isBlocked, minutesLeft, movePrice, offer, onDesk, price, start, type Action, type Slot, type State } from '../../src/engine';
+import { SHOO_MINUTES, random, toolIds, workers, type Random } from '../../src/engine/content';
+import { act, fits, fullPrice, isBlocked, minutesLeft, offer, onDesk, start, type Action, type Slot, type State } from '../../src/engine';
 import { slots } from './helpers';
 
 export type Player = {
@@ -17,8 +17,6 @@ export const signsEverything: Player = { maxChecks: 0, learns: false, misreads: 
 const moveOn = (state: State, r: Random): Action =>
   state.phase === 'item' ? { type: 'pickItem', id: r.pick(offer(state)).id } : { type: 'next' };
 
-const costOf = (state: State, tool: ToolId) => price(state, tool) + (isBlocked(state, tool) ? movePrice(state) : 0);
-
 /** Checks the report on the desk, sharing the time left between the reports that are waiting, then stamps it. */
 function stampOne(state: State, player: Player, r: Random): State {
   const job = onDesk(state);
@@ -33,9 +31,9 @@ function stampOne(state: State, player: Player, r: Random): State {
     for (const slot of order.slice(0, player.maxChecks)) {
       const [tool] = toolIds
         .filter((id) => fits(job, slot, id) && !job.claims[slot]?.checks[id]?.answeredBy)
-        .sort((a, b) => costOf(now, a) - costOf(now, b));
-      if (!tool || costOf(now, tool) > minutesLeft(now) || spent + costOf(now, tool) > share) continue;
-      spent += costOf(now, tool);
+        .sort((a, b) => fullPrice(now, a) - fullPrice(now, b));
+      if (!tool || fullPrice(now, tool) > minutesLeft(now) || spent + fullPrice(now, tool) > share) continue;
+      spent += fullPrice(now, tool);
       if (isBlocked(now, tool)) now = act(now, { type: 'moveGoose', tool }).state;
       now = act(now, { type: 'check', claim: slot, tool }).state;
       if (job.claims[slot]?.lie && !r.chance(player.misreads)) return act(now, { type: 'sendBack' }).state;

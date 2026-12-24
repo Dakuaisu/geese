@@ -1,20 +1,19 @@
 import type { CSSProperties } from 'react';
 import { tools, type Kind, type ToolId } from '../engine/content';
-import { fits, isBlocked, minutesLeft, onDesk, price, toolsToday, type State } from '../engine';
+import { fits, fullPrice, isBlocked, minutesLeft, movePrice, onDesk, price, toolsToday, type State } from '../engine';
 import type { Stage } from '../play/stage';
 import { Hand } from './Hand';
 import { ToolArt } from './toolArt';
 
 export const toolKeys: Readonly<Record<ToolId, string>> = { scale: 'Q', tub: 'W', phone: 'E', lens: 'R', receipts: 'A', cards: 'S', test: 'D', camera: 'F' };
 
-export type ToolLook = 'goose' | 'no-time' | 'picked' | 'lit' | 'dim' | 'plain';
+export type ToolLook = 'no-time' | 'picked' | 'lit' | 'dim' | 'plain';
 
 /** Lit tools can check the picked claim. If nothing can check it any more, nothing is dimmed. */
 export function lookOf(stage: Stage, tool: ToolId): ToolLook {
   const { shown, claim } = stage;
   const job = onDesk(shown);
-  if (isBlocked(shown, tool)) return 'goose';
-  if (price(shown, tool) > minutesLeft(shown)) return 'no-time';
+  if (fullPrice(shown, tool) > minutesLeft(shown)) return 'no-time';
   if (!job || stage.paper !== 'here') return 'plain';
   if (claim === null) return stage.tool === null ? 'plain' : stage.tool === tool ? 'picked' : 'dim';
   if (fits(job, claim, tool)) return 'lit';
@@ -22,7 +21,7 @@ export function lookOf(stage: Stage, tool: ToolId): ToolLook {
 }
 
 const notes: Readonly<Record<ToolLook, string>> = {
-  goose: 'There’s a goose on it', 'no-time': 'No time', picked: 'Now tap a claim it can check', lit: 'Can check this claim', dim: 'Can’t check this claim', plain: '',
+  'no-time': 'No time', picked: 'Now tap a claim it can check', lit: 'Can check this claim', dim: 'Can’t check this claim', plain: '',
 };
 
 type Props = {
@@ -47,19 +46,21 @@ export function Shelf({ stage, guests, showHand, frontFirst, onPick, onPoint }: 
     <div className="shelf" role="group" aria-label="Tools" style={{ '--rows': Math.ceil(all.length / 2) } as CSSProperties}>
       {ordered.map(({ tool, look }) => {
         const { name } = tools[tool];
-        const minutes = price(shown, tool);
+        const blocked = isBlocked(shown, tool);
+        const minutes = `${price(shown, tool)}${blocked && movePrice(shown) > 0 ? ` + ${movePrice(shown)}` : ''} min`;
         return (
           <button
-            key={tool} className="tool" data-tool={tool} data-look={look} aria-disabled={look === 'no-time' || undefined}
+            key={tool} className="tool" data-tool={tool} data-look={look} data-goose={blocked || undefined} aria-disabled={look === 'no-time' || undefined}
             aria-pressed={look === 'picked'} aria-keyshortcuts={toolKeys[tool]}
             onClick={() => { if (look !== 'no-time') onPick(tool); }}
             onPointerEnter={() => onPoint(tool)} onPointerLeave={() => onPoint(null)} onFocus={() => onPoint(tool)} onBlur={() => onPoint(null)}
           >
             {showHand && tool === 'tub' && <Hand />}
-            <ToolArt tool={tool} sitter={look === 'goose' ? sitterOn(shown, tool) : undefined} guest={guests[tool]} />
+            <ToolArt tool={tool} sitter={blocked ? sitterOn(shown, tool) : undefined} guest={guests[tool]} />
             <b>{name}</b>
-            <small>{look === 'no-time' ? 'No time' : `${minutes} min`}</small>
+            <small>{look === 'no-time' ? 'No time' : minutes}</small>
             <kbd className="key" aria-hidden="true">{toolKeys[tool]}</kbd>
+            {blocked && <span className="out-loud">. There’s a goose on it</span>}
             {notes[look] && look !== 'no-time' && <span className="out-loud">. {notes[look]}</span>}
           </button>
         );

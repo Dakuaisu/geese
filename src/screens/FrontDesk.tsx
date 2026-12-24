@@ -1,69 +1,45 @@
-import type { ReactNode } from 'react';
 import { DeskItems } from '../desk/Tray';
-import { MANY_GEESE, daysSinceGoose, type Goose } from '../engine';
-import { guide } from '../engine/content';
+import { daysSinceGoose } from '../engine';
+import { daily, guide } from '../engine/content';
 import { openStory } from '../play/games';
-import { Door } from '../room/Door';
-import { Flock, Gosling } from '../room/Flock';
-import { Sign } from '../room/Sign';
-import { useFlock } from '../room/useFlock';
+import { geeseIn, gotIn, shiftOn } from '../play/shift';
 import { go } from '../route';
 import { change, useSave } from '../save';
-import { useCalm, useLayout } from '../ui/layout';
-import { dayName, geese } from './dayNames';
+import { count, dayName, geese } from './dayNames';
+import { QuietOffice, QuietSign } from './QuietOffice';
 
-const nobody: ReadonlySet<number> = new Set();
-const spots = {
-  wide: [46, 60, 33, 73, 22, 53, 39, 66, 80],
-  mid: [48, 64, 34, 76, 24, 56, 41, 70, 84],
-  phone: [20, 66, 42, 82, 8, 54, 30, 74, 90],
-} as const;
-
-/** The office after hours, or whenever nobody is working. */
-export function QuietOffice({ flock: list, gosling = false, sign, children }: { readonly flock: readonly Goose[]; readonly gosling?: boolean; readonly sign: ReactNode; readonly children: ReactNode }) {
-  const layout = useLayout();
-  const calm = useCalm();
-  const flock = useFlock({ geese: list, seated: nobody, calm, spots: spots[layout], door: layout === 'phone' ? 92 : 91, middle: 50, posts: [], friday: false });
-  return (
-    <main className="game front">
-      <section className="wall wall-tiles" aria-label="The office">
-        {sign}
-        <Door state="shut" />
-        <Flock birds={flock.birds} seated={nobody} lanyard={list.length >= MANY_GEESE ? (list[0]?.id ?? null) : null} staring={false} speaker={null} onTap={flock.honkBack} />
-        {gosling && <Gosling />}
-      </section>
-      <section className="desk" aria-label="The desk">{children}</section>
-    </main>
-  );
-}
+export const OVERTIME_AFTER = 5;
 
 export function FrontDesk() {
-  const { games: { story }, earned } = useSave();
+  const { games: { story, overtime }, earned } = useSave();
   const list = story?.geese ?? [];
-  const layout = useLayout();
+  const shift = shiftOn(new Date());
+  const played = earned.shifts[shift];
+  const hasOvertime = earned.daysDone >= OVERTIME_AFTER;
   const goToWork = () => {
     openStory();
     change({ atWork: true });
   };
   return (
     <QuietOffice
-      flock={list} gosling={story?.gosling ?? false}
-      sign={layout === 'phone'
-        ? <p className="count plain"><b>{list.length}</b> of 10 geese</p>
-        : <Sign above="Days since last goose" big={story ? daysSinceGoose(story) : 1} below={`${geese(list.length)} in the building. At 10, they take over.`} />}
+      geese={list} gosling={story?.gosling ?? false} canGoBack={false} right={<DeskItems owned={story?.items ?? []} />}
+      sign={<QuietSign above="Days since last goose" big={story ? daysSinceGoose(story) : 1} below={`${geese(list.length)} in the building. At 10, they take over.`} short={<><b>{list.length}</b> of 10 geese</>} />}
     >
-      <div className="left" />
-      <div className="middle">
-        <nav className="menu" aria-label="Front desk">
-          <h1>Geese in Production</h1>
-          <button className="button" autoFocus onClick={goToWork}>Go to work <span>{story ? `${dayName(story.day)}, day ${story.day}` : 'Monday, day 1'}</span></button>
-          <ul>
-            <li><button onClick={() => go('guide')}><b>Field guide</b> <span>{earned.seen.length} of {guide.length} geese</span></button></li>
-            <li><button onClick={() => go('settings')}><b>Settings</b></button></li>
-          </ul>
-        </nav>
-      </div>
-      <div className="right"><DeskItems owned={story?.items ?? []} /></div>
+      <nav className="menu" aria-label="Front desk">
+        <h1>Geese in Production</h1>
+        <button className="button" autoFocus onClick={goToWork}>Go to work <span>{story ? `${dayName(story.day)}, day ${story.day}` : 'Monday, day 1'}</span></button>
+        <ul>
+          <li><button onClick={() => go('today')}><b>Today’s shift</b> <span>{played ? gotIn(geeseIn(played)) : `Shift ${shift}. ${daily.reports} reports.`}</span></button></li>
+          <li><button onClick={() => go('write')}><b>Write a report</b> <span>Fool a friend</span></button></li>
+          <li>
+            <button aria-disabled={!hasOvertime || undefined} onClick={() => { if (hasOvertime) go('overtime'); }}>
+              <b>Overtime</b> <span>{!hasOvertime ? 'Opens after day 5' : overtime?.phase === 'work' ? `Shift ${overtime.day}` : earned.bestOvertime > 0 ? `Best: ${count(earned.bestOvertime, 'shift')}` : 'Until ten geese'}</span>
+            </button>
+          </li>
+          <li><button onClick={() => go('guide')}><b>Field guide</b> <span>{earned.seen.length} of {guide.length} geese</span></button></li>
+          <li><button onClick={() => go('settings')}><b>Settings</b></button></li>
+        </ul>
+      </nav>
     </QuietOffice>
   );
 }

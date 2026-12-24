@@ -1,0 +1,16 @@
+/* Less motion: things fade instead of moving, and nothing shakes. Loaded last. */
+@keyframes calm-fade { from { opacity: 0; } }
+:root[data-calm] *, :root[data-calm] *::before, :root[data-calm] *::after, :root[data-calm] ::backdrop { animation: none !important; transition: none !important; }
+:root[data-calm] :is(.worker, .chip, .bubble, .speech, .bird, .caught-goose, .honk-text, .on-clock, .paper, .mark, .slip, .toy-panel, .dialog, .long-slip, .morning-card, .signed-paper, .pointing-hand, .reply, .receipt, .found-card, .reading, .bath-duck, .big-duck, .sunk-box, .footage, .ending-sign, .ending-words p, .in-crowd, .new-boss, .intro-sign) { animation: calm-fade .25s !important; }
+
+/* Where things end up, when they'd normally have moved there. */
+:root[data-calm] {
+  .worker.leaving, .chip.leaving, .report[data-paper='leaving'] .paper, .bird[data-going], .caught-goose[data-leaving], .sunk-box[data-soup] { opacity: 0; }
+  .toy-scale .load[data-on] { transform: translate(170px, 140px); }
+  .plate[data-down] { transform: translateY(12px); }
+  .holding[data-broken] { transform: scaleY(.45) skewX(12deg); }
+  .toy-tub .tipping[data-tipped] { display: none; }
+  .ducks.pale { filter: grayscale(1) brightness(1.35); }
+  .bath-duck[data-fate='melts'] { display: none; }
+  .filing { left: calc(var(--i) * 14cqw - 4cqw); }
+}

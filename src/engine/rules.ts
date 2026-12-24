@@ -56,6 +56,8 @@ export function price(state: State, tool: ToolId): number {
 
 export const movePrice = (state: State) => (has(state, 'bread') && !state.breadUsed ? 0 : SHOO_MINUTES);
 export const isBlocked = (state: State, tool: ToolId) => state.sitting[tool] !== undefined;
+/** What it takes to use a tool right now, counting the goose that has to be moved first. */
+export const fullPrice = (state: State, tool: ToolId) => price(state, tool) + (isBlocked(state, tool) ? movePrice(state) : 0);
 
 /** The claim can be checked with this tool, and hasn't been yet. */
 export const fits = (job: Job, slot: Slot, tool: ToolId) =>
@@ -66,7 +68,7 @@ const slots: readonly Slot[] = [0, 1, 2];
 /** Could any report still in the tray, or on the desk, be checked in the time left? */
 export function canStillCheck(state: State): boolean {
   const left = minutesLeft(state);
-  const affordable = toolsToday(state).filter((tool) => price(state, tool) + (isBlocked(state, tool) ? movePrice(state) : 0) <= left);
+  const affordable = toolsToday(state).filter((tool) => fullPrice(state, tool) <= left);
   return state.tray.some((index) => {
     const job = state.pile[index];
     return job !== undefined && slots.some((slot) => affordable.some((tool) => fits(job, slot, tool)));
