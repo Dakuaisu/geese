@@ -3,16 +3,21 @@ import { tools, type ToolId } from '../engine/content';
 import { onDesk, price } from '../engine';
 import type { Session } from '../play/session';
 import type { Stage } from '../play/stage';
+import { Camera } from './Camera';
+import { Cards } from './Cards';
 import { Lens } from './Lens';
 import { Phone } from './Phone';
 import { Receipts } from './Receipts';
 import { Scale } from './Scale';
+import { TestButton } from './TestButton';
 import type { ToyProps } from './toy';
 import { Tub } from './Tub';
 
-const toys: Readonly<Partial<Record<ToolId, ComponentType<ToyProps>>>> = { scale: Scale, tub: Tub, phone: Phone, lens: Lens, receipts: Receipts };
+const toys: Readonly<Record<ToolId, ComponentType<ToyProps>>> = {
+  scale: Scale, tub: Tub, phone: Phone, lens: Lens, receipts: Receipts, cards: Cards, test: TestButton, camera: Camera,
+};
 
-export const toyFor = (tool: ToolId) => toys[tool] ?? Scale;
+export const toyFor = (tool: ToolId) => toys[tool];
 
 type Props = { readonly session: Session; readonly stage: Stage; readonly calm: boolean };
 

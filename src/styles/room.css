@@ -129,9 +129,9 @@
 :root[data-layout='phone'] {
   .count { position: absolute; z-index: 5; left: 12px; top: 10px; padding: 4px 11px 4px 30px; min-height: 36px; background: var(--duck); border: 3px solid var(--ink); border-radius: 8px; font-weight: 700; line-height: 1.35; }
   .count b { font: 900 1.2em/1 var(--sign); }
-  .to-front { left: 8px; top: 6px; width: 172px; height: 44px; padding: 0; color: var(--ink); }
-  .to-front svg { margin-left: 9px; }
-  .to-front span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .wall .to-front { left: 8px; top: 6px; width: 172px; height: 44px; padding: 0; color: var(--ink); }
+  .wall .to-front svg { margin-left: 9px; }
+  .wall .to-front span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .time { z-index: 5; left: auto; right: 12px; top: 10px; width: auto; display: flex; align-items: center; min-height: 36px; padding: 4px 11px 4px 7px; border-radius: 8px; }
   .time span { display: inline; }
   .clock { position: static; width: 26px; margin-right: 6px; }

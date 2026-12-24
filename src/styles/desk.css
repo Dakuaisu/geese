@@ -141,7 +141,8 @@
   .left { grid-row: 2; margin: 0 -12px; }
   .right { grid-row: 3; align-items: stretch; }
   .shelf { display: flex; width: 100%; height: auto; gap: 2px; justify-content: safe center; padding: 4px 6px 2px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
-  .tool { flex: 0 0 auto; width: calc(86px * max(1, var(--text) * .9)); grid-template-rows: 60px auto auto; padding: 4px 2px; }
+  .tool { flex: 0 0 auto; width: max-content; min-width: calc(84px * max(1, var(--text) * .9)); grid-template-rows: 60px auto auto; padding: 4px 3px; }
+  .tool svg.art { width: 78px; }
   .tool svg.art { max-height: 58px; }
   .tool b { margin-top: 3px; white-space: nowrap; font-size: .94em; padding: .02em .4em; }
   .tool small { font-size: .84em; }

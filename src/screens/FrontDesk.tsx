@@ -1,11 +1,13 @@
 import type { ReactNode } from 'react';
 import { DeskItems } from '../desk/Tray';
 import { MANY_GEESE, daysSinceGoose, type Goose } from '../engine';
+import { guide } from '../engine/content';
 import { openStory } from '../play/games';
 import { Door } from '../room/Door';
 import { Flock, Gosling } from '../room/Flock';
 import { Sign } from '../room/Sign';
 import { useFlock } from '../room/useFlock';
+import { go } from '../route';
 import { change, useSave } from '../save';
 import { useCalm, useLayout } from '../ui/layout';
 import { dayName, geese } from './dayNames';
@@ -36,7 +38,7 @@ export function QuietOffice({ flock: list, gosling = false, sign, children }: { 
 }
 
 export function FrontDesk() {
-  const { games: { story } } = useSave();
+  const { games: { story }, earned } = useSave();
   const list = story?.geese ?? [];
   const layout = useLayout();
   const goToWork = () => {
@@ -54,7 +56,11 @@ export function FrontDesk() {
       <div className="middle">
         <nav className="menu" aria-label="Front desk">
           <h1>Geese in Production</h1>
-          <button className="button" onClick={goToWork}>Go to work <span>{story ? `${dayName(story.day)}, day ${story.day}` : 'Monday, day 1'}</span></button>
+          <button className="button" autoFocus onClick={goToWork}>Go to work <span>{story ? `${dayName(story.day)}, day ${story.day}` : 'Monday, day 1'}</span></button>
+          <ul>
+            <li><button onClick={() => go('guide')}><b>Field guide</b> <span>{earned.seen.length} of {guide.length} geese</span></button></li>
+            <li><button onClick={() => go('settings')}><b>Settings</b></button></li>
+          </ul>
         </nav>
       </div>
       <div className="right"><DeskItems owned={story?.items ?? []} /></div>

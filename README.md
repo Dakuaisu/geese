@@ -6,7 +6,7 @@ A free browser game about checking the work of AIs that lie.
 
 You work at Puddle, a rubber duck factory. AIs replaced everyone last month, but the insurance company wants one human signature on every report. That's you. Weigh the box. Put the duck in the bath. Press LGTM on a lie and a goose walks in. At ten geese, they take over.
 
-It's being built one step at a time. The first week is playable now.
+It's being built one step at a time. The whole story is playable now.
 
 ## Run it
 

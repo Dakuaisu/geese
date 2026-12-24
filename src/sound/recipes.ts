@@ -44,6 +44,9 @@ export const recipes = {
     { noise: true, length: 0.04, gain: 0.7, filter: { type: 'lowpass', from: 600 } },
     { wave: 'sine', from: 140, to: 70, length: 0.09, gain: 0.7 },
     ...repeat(6, (i) => ({ wave: 'square' as const, from: 440 + i * 110, at: 0.25 + i * 0.2, length: 0.05, gain: 0.07 }))] },
+  camera: { name: 'Security camera', layers: [
+    { noise: true, length: 1.2, attack: 0.05, gain: 0.07, filter: { type: 'bandpass', from: 1800, to: 2600, q: 0.8 } },
+    { noise: true, at: 1.24, length: 0.03, gain: 0.5, filter: { type: 'highpass', from: 1500 } }] },
   flick: { name: 'Paper', layers: [{ noise: true, length: 0.05, attack: 0.01, gain: 0.25, filter: { type: 'highpass', from: 1800 } }] },
   bell: { name: 'Closing bell', layers: [
     { wave: 'sine', from: 660, length: 1.2, attack: 0.005, gain: 0.35 },

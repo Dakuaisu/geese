@@ -35,7 +35,7 @@ export function ToolArt({ tool, sitter, guest, className }: Props) {
       {back}
       {tool === 'scale' && <use href="#crate" x="50" y="18" />}
       <use href={`#${name}`} />
-      {sitter && <g className="sitter" transform={`translate(${middle - 84} ${y + h * 0.74 - 142}) scale(.72)`}><GooseShapes kind={sitter} legs={false} /></g>}
+      {sitter && <g className="sitter" transform={`translate(${middle - 76} ${y + h * 0.78 - 128}) scale(.65)`}><GooseShapes kind={sitter} legs={false} /></g>}
     </Art>
   );
 }
