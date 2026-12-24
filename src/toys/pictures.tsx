@@ -172,7 +172,7 @@ function plants(lie: boolean): Picture {
   return {
     plain: pot,
     detail: <>{pot}{lie
-      ? <><path fill="#e6f6f8" d="M184 60l38-12 10 26-38 12z" /><path stroke="#221f1e" strokeWidth="1.500" d="M188 72l-14 12" /><text transform="translate(192 78) rotate(-17)" fontSize="11" fontWeight="700" fill="#221f1e">PLASTIC</text><path fill="#e7d9b8" d="M110 166h120v10H110z" /></>
+      ? <><path fill="#e6f6f8" d="M184 60l38-12 10 26-38 12z" /><path stroke="#221f1e" strokeWidth="1.500" d="M188 72l-14 12" /><text transform="translate(192 78) rotate(-17)" fontSize="12" fontWeight="700" fill="#221f1e">Plastic</text><path fill="#e7d9b8" d="M110 166h120v10H110z" /></>
       : <><path fill="#4a2f1b" d="M110 164h120v12H110z" /><g fill="#6fc3cb"><path d="M136 158c-5-8 0-12 2-18 4 6 8 11 2 18ZM196 158c-5-8 0-12 2-18 4 6 8 11 2 18Z" /><circle cx="168" cy="164" r="4" /></g></>}</>,
     spot: lie ? { x: 206, y: 74 } : { x: 168, y: 160 },
   };

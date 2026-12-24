@@ -17,6 +17,8 @@ export type Stage = {
   readonly stamp: 'lgtm' | 'back' | null;
   readonly says: string | null;
   readonly door: 'shut' | 'open' | 'chained';
+  /** A goose trying to get past the door chain. */
+  readonly visitor: Kind | null;
   /** A goose that was caught, behind the chair and then on its way out. */
   readonly caught: { readonly kind: Kind; readonly leaving: boolean } | null;
   readonly honk: string | null;
@@ -53,7 +55,7 @@ export function atRest(state: State, { claim, tool }: Pick = nothingPicked): Sta
     shown: state,
     chair: working ? 'here' : 'empty',
     paper: working ? 'here' : 'none',
-    stamp: null, says: state.says, door: 'shut', caught: null, honk: null, missed: null, printing: null,
+    stamp: null, says: state.says, door: 'shut', visitor: null, caught: null, honk: null, missed: null, printing: null,
     chip: null, storeroom: 'shut', susanSays: null, susanHelps: false, staring: false, announce: '',
     toy: null, claim: working ? claim : null, tool: working ? tool : null,
   };

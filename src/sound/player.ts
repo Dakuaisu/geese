@@ -3,7 +3,7 @@ import { VARY, recipes, type Noise, type Recipe, type SoundId, type Tone } from 
 
 let audio: { readonly context: AudioContext; readonly noise: AudioBuffer } | null = null;
 
-export function makeNoise(context: BaseAudioContext) {
+function makeNoise(context: BaseAudioContext) {
   const buffer = context.createBuffer(1, context.sampleRate, context.sampleRate);
   const samples = buffer.getChannelData(0);
   for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
@@ -92,8 +92,8 @@ function addLayer(context: BaseAudioContext, noise: AudioBuffer, layer: Tone | N
   source.stop(end);
 }
 
-/** Puts one recipe together. Works on a real speaker and on an offline recording. */
-export function make(context: BaseAudioContext, noise: AudioBuffer, recipe: Recipe, volume: number) {
+/** Puts one recipe together. */
+function make(context: BaseAudioContext, noise: AudioBuffer, recipe: Recipe, volume: number) {
   const drift = recipe.vary ?? VARY;
   const pitch = 1 + (Math.random() * 2 - 1) * drift;
   const master = context.createGain();

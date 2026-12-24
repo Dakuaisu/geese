@@ -57,9 +57,9 @@ function beatsFor(event: GameEvent, after: State, signing: number): readonly Bea
     ];
     case 'gooseStopped': return [
       { ms: 1200 },
-      { ms: 1100, change: { door: 'chained' }, sound: 'door' },
-      { ms: 'read', change: { missed: event.missed, announce: 'A goose tries the door. The chain holds.' }, sound: 'honk' },
-      { ms: 0, change: { missed: null, door: 'shut' } },
+      { ms: 1500, change: { door: 'chained', visitor: event.missed.lies[0]?.kind ?? 'count', announce: 'A goose tries the door. The chain holds.' }, sound: 'door' },
+      { ms: 'read', change: { missed: event.missed }, sound: 'honk' },
+      { ms: 0, change: { missed: null, door: 'shut', visitor: null } },
     ];
     case 'closing': return [{ ms: 0, change: (stage) => show(stage, { closing: event.why }) }];
     case 'bell': return [

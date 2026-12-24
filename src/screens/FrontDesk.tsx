@@ -11,10 +11,15 @@ import { QuietOffice, QuietSign } from './QuietOffice';
 export const OVERTIME_AFTER = 5;
 
 export function FrontDesk() {
-  const { games: { story, overtime }, earned } = useSave();
+  const { games: { story, today, overtime }, earned } = useSave();
   const list = story?.geese ?? [];
   const shift = shiftOn(new Date());
   const played = earned.shifts[shift];
+  const shiftNote = () => {
+    if (played) return gotIn(geeseIn(played));
+    if (today?.phase === 'work' && today.day === shift) return `Shift ${shift}. ${today.tray.length} left.`;
+    return `Shift ${shift}. ${daily.reports} reports.`;
+  };
   const hasOvertime = earned.daysDone >= OVERTIME_AFTER;
   const goToWork = () => {
     openStory();
@@ -29,7 +34,7 @@ export function FrontDesk() {
         <h1>Geese in Production</h1>
         <button className="button" autoFocus onClick={goToWork}>Go to work <span>{story ? `${dayName(story.day)}, day ${story.day}` : 'Monday, day 1'}</span></button>
         <ul>
-          <li><button onClick={() => go('today')}><b>Today’s shift</b> <span>{played ? gotIn(geeseIn(played)) : `Shift ${shift}. ${daily.reports} reports.`}</span></button></li>
+          <li><button onClick={() => go('today')}><b>Today’s shift</b> <span>{shiftNote()}</span></button></li>
           <li><button onClick={() => go('write')}><b>Write a report</b> <span>Fool a friend</span></button></li>
           <li>
             <button aria-disabled={!hasOvertime || undefined} onClick={() => { if (hasOvertime) go('overtime'); }}>

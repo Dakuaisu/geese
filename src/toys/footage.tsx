@@ -122,4 +122,3 @@ export function Footage({ id, ...scene }: Scene & { readonly id: string }) {
   const draw = scenes[id];
   return draw ? draw(scene) : <><Room />{scene.who !== 'chip' && <><Machine who={scene.who} x={150} size={0.5} /><Words x={150} y={30} size={12}>{workers[scene.who].short}</Words></>}</>;
 }
-export const filmed = Object.keys(scenes);

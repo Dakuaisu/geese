@@ -4,7 +4,7 @@ import { GooseArt } from './GooseArt';
 type Props = {
   readonly state: 'shut' | 'open' | 'chained';
   /** Who's trying to get in, when the chain is on. */
-  readonly visitor?: Kind | undefined;
+  readonly visitor?: Kind | null;
   readonly onTap?: (() => void) | undefined;
 };
 
@@ -13,8 +13,8 @@ export function Door({ state, visitor, onTap }: Props) {
     <>
       <div className="door" data-state={state}>
         <div className="outside" />
-        {visitor && <GooseArt className="visitor" kind={visitor} />}
         <div className="leaf"><p className="glass">Way out</p><span className="knob" /></div>
+        {visitor && <div className="squeeze"><GooseArt kind={visitor} pose="honk" /></div>}
         {state === 'chained' && <span className="chain" />}
       </div>
       {onTap && <button className="door-hit" onClick={onTap} aria-label="Way out. Go home early." />}

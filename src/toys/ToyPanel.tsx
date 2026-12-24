@@ -1,4 +1,4 @@
-import { useEffect, type ComponentType } from 'react';
+import { useEffect, useState, type ComponentType } from 'react';
 import { tools, type ToolId } from '../engine/content';
 import { onDesk, price } from '../engine';
 import type { Session } from '../play/session';
@@ -17,12 +17,15 @@ const toys: Readonly<Record<ToolId, ComponentType<ToyProps>>> = {
   scale: Scale, tub: Tub, phone: Phone, lens: Lens, receipts: Receipts, cards: Cards, test: TestButton, camera: Camera,
 };
 
-export const toyFor = (tool: ToolId) => toys[tool];
-
 type Props = { readonly session: Session; readonly stage: Stage; readonly calm: boolean };
 
 export function ToyPanel({ session, stage, calm }: Props) {
   const { toy, shown } = stage;
+  // Somebody using the keyboard gets put back where they were.
+  const [before] = useState(() => document.activeElement);
+  useEffect(() => () => {
+    if ('keys' in document.documentElement.dataset && before instanceof HTMLElement && before.isConnected) before.focus({ preventScroll: true });
+  }, [before]);
   useEffect(() => {
     const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') session.putBack(); };
     addEventListener('keydown', escape);
@@ -32,7 +35,7 @@ export function ToyPanel({ session, stage, calm }: Props) {
   const claim = toy && job?.claims[toy.claim];
   const result = toy && claim?.checks[toy.tool];
   if (!toy || !job || !claim || !result) return null;
-  const Toy = toyFor(toy.tool);
+  const Toy = toys[toy.tool];
   return (
     <section className="toy-panel" aria-label={tools[toy.tool].name}>
       <header>

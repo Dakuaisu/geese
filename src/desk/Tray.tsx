@@ -2,14 +2,13 @@ import type { ItemId, Kind } from '../engine/content';
 import { GooseArt } from '../room/GooseArt';
 import { Art } from '../ui/Art';
 
-export const moreReports = (waiting: number) =>
+const moreReports = (waiting: number) =>
   waiting === 0 ? 'Last report today' : `${waiting} more ${waiting === 1 ? 'report' : 'reports'} today`;
 
 /** What's still waiting. There's room for a nap on top. */
 export function Tray({ waiting, sleeper }: { readonly waiting: number; readonly sleeper?: Kind | undefined }) {
   return (
     <div className="tray">
-      <p>{moreReports(waiting)}</p>
       <div className="tray-art">
         {sleeper && <GooseArt kind={sleeper} pose="asleep" legs={false} />}
         <svg className="art" viewBox="0 0 200 74" aria-hidden="true">
@@ -17,6 +16,7 @@ export function Tray({ waiting, sleeper }: { readonly waiting: number; readonly 
           <path fill="none" stroke="#9fb4b3" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" d="M12 38v24h176V38" />
         </svg>
       </div>
+      <p>{moreReports(waiting)}</p>
     </div>
   );
 }

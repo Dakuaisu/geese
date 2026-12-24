@@ -77,7 +77,8 @@
 .stamp .key { position: absolute; top: 0; left: 0; }
 
 .tray { width: calc(264 * var(--u)); text-align: center; color: var(--desk-text); }
-.tray-art { position: relative; margin-top: calc(6 * var(--u)); }
+/* There's room above it for a goose, so it never covers the words. */
+.tray-art { position: relative; margin: calc(34 * var(--u)) 0 calc(4 * var(--u)); }
 .tray-art > svg:not(.goose) { width: calc(190 * var(--u)); margin: 0 auto; }
 .tray-art .goose { position: absolute; left: 50%; bottom: calc(22 * var(--u)); width: calc(130 * var(--u)); margin-left: calc(-70 * var(--u)); }
 .desk-items { display: flex; gap: calc(12 * var(--u)); margin-top: auto; }

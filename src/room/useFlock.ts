@@ -42,6 +42,8 @@ type Watch = Place & {
 
 const ARRIVES_MS = 2400;
 const LEAVES_MS = 2200;
+/** Geese never cover words for more than three seconds. The clock and the tray have none nearby, and the one on the report keeps moving. */
+const STAYS_MS: Readonly<Record<Post, number>> = { clock: 5000, tray: 6000, report: 4600, tub: 2800, phone: 2800 };
 /** Geese that honk to themselves do it quietly. */
 const FAR_AWAY = 0.3;
 const SPEED_MS_PER_PERCENT = 55;
@@ -89,9 +91,7 @@ export function useFlock(watch: Watch): { readonly birds: readonly Bird[]; at(po
       cancelAnimationFrame(second);
       clearTimeout(gone);
     };
-    // Only when the geese themselves change.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ids]);
+  }, [ids]); // Only when a goose comes or goes. Everything else is read when it's needed.
 
   // When the window changes shape the spots do too, so everyone finds a new one.
   const layout = spots.join();
@@ -100,7 +100,6 @@ export function useFlock(watch: Watch): { readonly birds: readonly Bird[]; at(po
       const home = spots[i % spots.length] ?? 10;
       return { ...settle(bird), home, x: home, ms: 0, flip: home < latest.current.middle };
     }));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [layout]);
 
   useEffect(() => {
@@ -129,7 +128,7 @@ export function useFlock(watch: Watch): { readonly birds: readonly Bird[]; at(po
         case 'door': change(id, (bird) => walk(bird, latest.current.door)); back(9000); break;
         case 'clock': case 'tub': case 'phone': case 'tray': case 'report':
           change(id, (bird) => ({ ...bird, post: doing, pose: doing === 'tray' ? 'asleep' : 'side' }));
-          back(doing === 'tray' ? 6000 : 4600);
+          back(STAYS_MS[doing]);
           break;
       }
     };
@@ -157,7 +156,6 @@ export function useFlock(watch: Watch): { readonly birds: readonly Bird[]; at(po
       for (const list of timers.values()) for (const timer of list) clearTimeout(timer);
       setBirds((all) => all.map((bird) => (bird.going ? bird : settle(bird))));
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ids, calm]);
 
   return {

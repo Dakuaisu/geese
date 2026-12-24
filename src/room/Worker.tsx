@@ -2,7 +2,7 @@ import type { Kind, WorkerId } from '../engine/content';
 import { cssVars } from '../ui/Art';
 import { GooseShapes } from './GooseArt';
 
-export const chairs: Readonly<Record<WorkerId, string>> = {
+const chairs: Readonly<Record<WorkerId, string>> = {
   susan: '#c9793f', susan2: '#c9793f', todd: '#3d4c6e', kevin: '#8a93a6', brenda: '#5b3f7a', gary: '#3b3f47', nigel: '#2a6a6e',
 };
 

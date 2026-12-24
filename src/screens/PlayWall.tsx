@@ -65,7 +65,7 @@ export function PlayWall({ stage, flock, seated, inChair, cost, text, layout, ch
         </>
       )}
       {rule && <RuleCard text={rule} onTap={onRule} />}
-      <Door state={someLeft || susanLeaves ? 'open' : door} visitor={door === 'chained' ? missed?.lies[0]?.kind : undefined} onTap={onDoor} />
+      <Door state={someLeft || susanLeaves ? 'open' : door} visitor={stage.visitor} onTap={onDoor} />
       {showStoreroom && <StoreroomDoor state={stage.storeroom} onTap={onStoreroom} />}
       <Flock birds={flock.birds} seated={seated} lanyard={lanyard} staring={stage.staring} speaker={speaker} onTap={flock.honkBack} />
       {shown.gosling && <Gosling />}
