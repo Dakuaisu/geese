@@ -3,11 +3,16 @@ import { tools, type ToolId } from '../engine/content';
 import { onDesk, price } from '../engine';
 import type { Session } from '../play/session';
 import type { Stage } from '../play/stage';
+import { Lens } from './Lens';
+import { Phone } from './Phone';
+import { Receipts } from './Receipts';
 import { Scale } from './Scale';
 import type { ToyProps } from './toy';
 import { Tub } from './Tub';
 
-const toys: Readonly<Partial<Record<ToolId, ComponentType<ToyProps>>>> = { scale: Scale, tub: Tub };
+const toys: Readonly<Partial<Record<ToolId, ComponentType<ToyProps>>>> = { scale: Scale, tub: Tub, phone: Phone, lens: Lens, receipts: Receipts };
+
+export const toyFor = (tool: ToolId) => toys[tool] ?? Scale;
 
 type Props = { readonly session: Session; readonly stage: Stage; readonly calm: boolean };
 
@@ -22,7 +27,7 @@ export function ToyPanel({ session, stage, calm }: Props) {
   const claim = toy && job?.claims[toy.claim];
   const result = toy && claim?.checks[toy.tool];
   if (!toy || !job || !claim || !result) return null;
-  const Toy = toys[toy.tool] ?? Scale;
+  const Toy = toyFor(toy.tool);
   return (
     <section className="toy-panel" aria-label={tools[toy.tool].name}>
       <header>

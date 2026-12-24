@@ -70,9 +70,9 @@ export function Report({ stage, job, from, showHand, crossing, onPick }: Props) 
             const look = stage.claim === slot ? 'picked' : waiting ? (fits(job, slot, stage.tool ?? 'scale') ? 'lit' : 'dim') : 'plain';
             return (
               <li key={slot} data-look={look} data-slips={slips.length || undefined}>
-                <button aria-pressed={look === 'picked'} onClick={() => onPick(slot)}>
+                <button aria-pressed={look === 'picked'} aria-keyshortcuts={String(slot + 1)} onClick={() => onPick(slot)}>
                   {showHand && slot === 0 && <Hand />}
-                  <kbd className="key">{slot + 1}</kbd>
+                  <kbd className="key" aria-hidden="true">{slot + 1}</kbd>
                   <span className="say">{claim.say}</span>
                   {claim.sticker && <span className="sticker"><Art name="sticker" box="0 0 60 60" />Checked by AutoLGTM</span>}
                 </button>

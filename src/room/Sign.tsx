@@ -1,4 +1,3 @@
-import { go } from '../route';
 import { Art } from '../ui/Art';
 
 type SignProps = { readonly above: string; readonly big: string | number; readonly below: string };
@@ -8,9 +7,9 @@ export function Sign({ above, big, below }: SignProps) {
   return <div className="sign"><p>{above}</p><b>{big}</b><p>{below}</p></div>;
 }
 
-export function BackToFront({ onLeave }: { readonly onLeave?: (() => void) | undefined }) {
+export function BackToFront({ onLeave }: { readonly onLeave: () => void }) {
   return (
-    <button className="to-front" onClick={() => { onLeave?.(); go(''); }}>
+    <button className="to-front" onClick={onLeave}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="3.500" strokeLinecap="round" strokeLinejoin="round" d="M15 5l-7 7 7 7" /></svg>
       <span>Front desk</span>
     </button>

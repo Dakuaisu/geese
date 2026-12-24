@@ -53,7 +53,7 @@ export function PlayWall({ stage, flock, seated, inChair, cost, text, layout, ch
         <>
           {layout !== 'phone' && <Clock now={shown.clock} end={shown.end} cost={cost} />}
           {onClock && <GooseArt className="on-clock" kind={onClock.kind} />}
-          <p className="time">{layout === 'phone' && <Clock now={shown.clock} end={shown.end} cost={cost} small />}{timeText(shown.clock)}<span>, {waiting} left</span></p>
+          <p className="time">{layout === 'phone' && <Clock now={shown.clock} end={shown.end} cost={cost} small />}{timeText(shown.clock)}{shown.phase === 'work' && <span>, {waiting} left</span>}</p>
         </>
       )}
       {rule && <RuleCard text={rule} onTap={onRule} />}

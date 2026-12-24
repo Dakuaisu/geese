@@ -27,25 +27,25 @@ export function Flock({ birds, seated, lanyard, staring, speaker, onTap }: Props
   }, [staring]);
 
   const floor = birds.filter((bird) => !seated.has(bird.id) && !bird.post);
+  const speaking = speaker && floor.find((bird) => bird.id === speaker.id);
   return (
+    <>
     <div className="flock" ref={ref} style={cssVars({ '--count': floor.length })}>
-      {floor.map((bird, i) => {
-        const speaking = speaker?.id === bird.id ? speaker : null;
-        return (
+      {floor.map((bird, i) => (
           <div
-            key={bird.id} className="bird" data-going={bird.going || undefined} data-right={bird.x > 50 || undefined} style={{ ...cssVars({ '--x': bird.x, '--ms': `${bird.ms}ms` }), zIndex: i % 2 }}
+            key={bird.id} className="bird" data-going={bird.going || undefined} style={{ ...cssVars({ '--x': bird.x, '--ms': `${bird.ms}ms` }), zIndex: i % 2 }}
             onPointerDown={() => onTap(bird.id)}
             onTransitionRun={(event) => { event.currentTarget.dataset['walking'] = ''; }}
             onTransitionEnd={(event) => { delete event.currentTarget.dataset['walking']; }}
           >
-            {speaking && <p className="honk-text">{speaking.says}</p>}
             <div className="turn" data-flip={bird.flip || undefined}>
-              <GooseArt kind={bird.kind} pose={staring ? 'stare' : (speaking?.pose ?? bird.pose)} paper={bird.paper} headset={bird.headset} lanyard={lanyard === bird.id} />
+              <GooseArt kind={bird.kind} pose={staring ? 'stare' : speaker?.id === bird.id ? speaker.pose : bird.pose} paper={bird.paper} headset={bird.headset} lanyard={lanyard === bird.id} />
             </div>
           </div>
-        );
-      })}
+      ))}
     </div>
+    {speaking && <p className="honk-text" data-right={speaking.x > 50 || undefined} style={cssVars({ '--x': speaking.x })}>{speaker.says}</p>}
+    </>
   );
 }
 

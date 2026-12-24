@@ -78,8 +78,10 @@ type FrameProps = {
   readonly play: () => void;
   readonly drag?: Drag;
   readonly children: ReactNode;
+  /** Anything with words in it that need to wrap. */
+  readonly over?: ReactNode;
 };
-export function ToyFrame({ name, hint, describe, box, playing, play, drag, children }: FrameProps) {
+export function ToyFrame({ name, hint, describe, box, playing, play, drag, children, over }: FrameProps) {
   const ref = useRef<HTMLButtonElement>(null);
   useEffect(() => ref.current?.focus({ preventScroll: true }), []);
   return (
@@ -88,6 +90,7 @@ export function ToyFrame({ name, hint, describe, box, playing, play, drag, child
       aria-label={`${hint}. ${describe}`} onClick={play} {...drag?.handlers}
     >
       <svg className="toy-art" viewBox={box} aria-hidden="true" style={cssVars({ '--dx': `${drag?.offset.x ?? 0}px`, '--dy': `${drag?.offset.y ?? 0}px` })}>{children}</svg>
+      {over && <span className="toy-over" aria-hidden="true">{over}</span>}
       <span className="toy-hint" aria-hidden="true">{hint}</span>
     </button>
   );

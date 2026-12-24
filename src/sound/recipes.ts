@@ -57,6 +57,7 @@ export const recipes = {
   'speech-gary': blip('Speech: Gary', 380),
   'speech-nigel': blip('Speech: Nigel', 170),
   'speech-chip': blip('Speech: Chip', 440),
+  'speech-caller': blip('Speech: someone on the phone', 300),
 } as const satisfies Record<string, Recipe>;
 
 export type SoundId = keyof typeof recipes;

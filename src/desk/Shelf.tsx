@@ -51,7 +51,7 @@ export function Shelf({ stage, guests, showHand, frontFirst, onPick, onPoint }: 
         return (
           <button
             key={tool} className="tool" data-tool={tool} data-look={look} aria-disabled={look === 'no-time' || undefined}
-            aria-pressed={look === 'picked'}
+            aria-pressed={look === 'picked'} aria-keyshortcuts={toolKeys[tool]}
             onClick={() => { if (look !== 'no-time') onPick(tool); }}
             onPointerEnter={() => onPoint(tool)} onPointerLeave={() => onPoint(null)} onFocus={() => onPoint(tool)} onBlur={() => onPoint(null)}
           >
@@ -59,7 +59,7 @@ export function Shelf({ stage, guests, showHand, frontFirst, onPick, onPoint }: 
             <ToolArt tool={tool} sitter={look === 'goose' ? sitterOn(shown, tool) : undefined} guest={guests[tool]} />
             <b>{name}</b>
             <small>{look === 'no-time' ? 'No time' : `${minutes} min`}</small>
-            <kbd className="key">{toolKeys[tool]}</kbd>
+            <kbd className="key" aria-hidden="true">{toolKeys[tool]}</kbd>
             {notes[look] && look !== 'no-time' && <span className="out-loud">. {notes[look]}</span>}
           </button>
         );

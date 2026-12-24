@@ -78,7 +78,8 @@
 .goose { transform-origin: 50% 96%; }
 .goose[data-pose='peck'] .goose-neck { transform-origin: 90px 136px; animation: peck .7s ease-in-out infinite alternate; }
 .goose[data-pose='asleep'] { animation: breathe 1.4s ease-in-out infinite alternate; }
-.honk-text { position: absolute; z-index: 1; left: 50%; top: calc(-34 * var(--u)); transform: translateX(-50%); padding: .1em .6em; background: #fff; border-radius: 99px; font: 900 calc(var(--text) * clamp(16px, 24 * var(--u), 36px)) / 1.4 var(--sign); white-space: nowrap; animation: pop-up .15s var(--overshoot); }
+.honk-text { position: absolute; z-index: 5; left: calc(var(--x) * 1cqw - 10 * var(--u)); bottom: calc(150 * var(--u)); padding: .1em .6em; background: #fff; border-radius: 99px; font: 900 calc(var(--text) * clamp(16px, 26 * var(--u), 38px)) / 1.4 var(--sign); white-space: nowrap; animation: pop-up .15s var(--overshoot); }
+.honk-text[data-right] { left: auto; right: calc((100 - var(--x)) * 1cqw - 10 * var(--u)); }
 .caught-goose { position: absolute; z-index: 2; left: 50%; bottom: calc(60 * var(--u)); width: calc(190 * var(--u)); margin-left: calc(-60 * var(--u)); animation: rise .3s var(--overshoot); transition: transform 1.2s linear .1s, bottom .2s; }
 .caught-goose[data-leaving] { transform: translateX(44cqw); bottom: calc(-32 * var(--u)); }
 .caught-goose[data-leaving] .goose { animation: waddle .3s ease-in-out infinite alternate; }
@@ -120,6 +121,7 @@
   .door, .door-hit { right: 14px; width: 118px; height: 214px; }
   .flock { --bird: 116px; }
   .bird { bottom: -20px; }
+  .honk-text { bottom: 112px; }
   .storeroom, .storeroom-hit { left: 214px; width: 92px; height: 104px; }
 }
 
@@ -152,6 +154,5 @@
   .caught-goose { width: 104px; margin-left: -46px; bottom: 34px; }
   .caught-goose[data-leaving] { bottom: -20px; }
   .gosling { width: 40px; bottom: -4px; }
-  .honk-text { left: 62%; top: -20px; transform: none; font-size: calc(var(--text) * 16px); }
-  .bird[data-right] .honk-text { left: auto; right: 62%; }
+  .honk-text { bottom: 92px; font-size: calc(var(--text) * 17px); }
 }

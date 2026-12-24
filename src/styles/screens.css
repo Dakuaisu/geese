@@ -26,8 +26,8 @@
 .susan-dialog .speech { margin: 10px 0 18px; padding: 0; background: none; animation: none; font-size: 1em; }
 
 /* Evening */
-.evening { width: 100%; max-height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; gap: 14px; }
-.long-slip { width: min(100%, 31em); overflow-y: auto; padding: 24px 28px 30px; background: #fff; font: 400 calc(var(--text) * clamp(15px, 17 * var(--u), 26px)) / 1.45 var(--mono); animation: print .6s steps(9) both; }
+.evening { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.long-slip { width: min(100%, 31em); min-height: 0; overflow-y: auto; padding: 24px 28px 30px; background: #fff; font: 400 calc(var(--text) * clamp(15px, 17 * var(--u), 26px)) / 1.45 var(--mono); animation: print .6s steps(9) both; }
 .long-slip h1 { font-family: var(--sign); }
 .long-slip dl { margin: 12px 0 0; padding: 10px 0; border: dashed var(--line); border-width: 2px 0; }
 .long-slip dl div { display: flex; justify-content: space-between; gap: 1em; }
@@ -37,7 +37,9 @@
 .sign-off-line + .sign-off-line { margin-top: 4px; }
 .evening-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 
-:root[data-layout='phone'] [data-phase='evening'] .left, :root[data-layout='phone'] [data-phase='evening'] .right { display: none; }
+:root[data-layout='phone'] .game:is([data-phase='evening'], [data-phase='item']) :is(.left, .right) { display: none; }
+:root[data-layout='phone'] .game:is([data-phase='evening'], [data-phase='item']) .middle { grid-row: 1 / -1; }
+:root[data-layout='phone'] .evening-buttons { margin-top: auto; }
 
 /* The front desk */
 .front .middle { justify-content: center; }
@@ -69,6 +71,46 @@
 .signed-paper i:first-child { width: 60%; background: var(--line); }
 .signed-paper .mark { animation: none; font-size: calc(64 * var(--u)); min-width: 3.4em; text-align: center; }
 @keyframes slap { from { transform: translate(var(--shift), -40px) rotate(var(--turn)) scale(1.08); } }
+
+/* Endings */
+.ending { position: relative; height: 100dvh; min-height: 560px; display: grid; grid-template-rows: minmax(0, 1fr) auto; overflow: hidden; background: var(--desk); }
+.ending-scene { position: relative; overflow: hidden; container-type: size; --dado-height: 24%; }
+:root[data-layout='phone'] .ending-scene { --dado-height: 24%; }
+.ending-sign { position: absolute; z-index: 5; left: 50%; top: calc(34 * var(--u)); max-width: min(92vw, 15em); padding: .4em .9em .5em; transform: translateX(-50%); background: var(--duck); border: calc(6 * var(--u)) solid var(--ink); border-radius: calc(12 * var(--u)); font: 900 calc(var(--text) * clamp(25px, 44 * var(--u), 66px)) / 1.12 var(--sign); text-align: center; width: max-content; animation: pop-up .3s var(--overshoot); }
+.ending-sign span { display: block; font: 700 .52em/1.2 var(--text-font); }
+.ending-sign b { display: block; font-size: 2.1em; line-height: .95; }
+.ending-words { position: relative; z-index: 6; padding: calc(24 * var(--u)) 20px calc(28 * var(--u)); display: grid; justify-items: center; gap: .3em; background: var(--desk); border-top: calc(14 * var(--u)) solid var(--desk-edge); color: #fff; font-size: calc(var(--text) * clamp(17px, 22 * var(--u), 34px)); text-align: center; }
+.ending-words p { animation: calm-fade .5s calc(.5s + var(--i) * .7s) backwards; }
+.ending-words .note { margin-top: .4em; font-weight: 700; color: var(--duck); }
+.ending-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: calc(14 * var(--u)); }
+.ending-sign, .intro-sign, .menu h1, .paper h1 { text-wrap: balance; }
+
+.big-door { position: absolute; right: 5cqw; bottom: 0; width: min(26cqw, 34cqh); height: 58cqh; background: linear-gradient(#dff1ee 62%, #9cc48f 0); border: calc(9 * var(--u)) solid #17494d; border-bottom: 0; border-radius: 8px 8px 0 0; }
+.big-door i { position: absolute; left: 0; top: 0; bottom: 0; width: 24%; background: #2a6a6e; transform: skewY(-5deg); transform-origin: 0 0; }
+
+.canteen-tv { position: absolute; left: 4cqw; top: 34cqh; width: min(24cqw, 40cqh); }
+.ending-scene .canteen-tv .chip { position: static; width: 100%; margin: 0; }
+:root[data-layout='phone'] .canteen-tv { top: 47cqh; width: 30cqw; }
+.canteen-tv .chip path:first-child { display: none; }
+.canteen-tv::after { content: ''; display: block; height: 10px; margin: -14% -6% 0; background: #8a5a34; border-radius: 3px; }
+:root .ending-scene .boss { left: 50%; bottom: -6cqh; width: min(38cqw, 48cqh); height: auto; margin: 0; translate: -50% 0; }
+.filing-out { position: absolute; inset: 0; z-index: 4; }
+.filing { position: absolute; bottom: -3cqh; left: 0; width: min(21cqw, 30cqh); animation: file-out 11s calc(var(--i) * -1.55s) linear infinite; }
+.filing .goose { transform: scaleX(-1); animation: waddle-flipped .3s ease-in-out infinite alternate; }
+
+.auto-stamp { position: absolute; left: 50%; bottom: 0; width: min(24cqw, 30cqh); transform: translateX(-50%); }
+.crowd { position: absolute; inset: 0; z-index: 4; }
+.in-crowd { position: absolute; width: max(17.5cqw, 27cqh); margin: 0 0 0 -2cqw; animation: pop-up .28s var(--wait) var(--overshoot) backwards; }
+
+.empty-chair { position: absolute; left: 50%; bottom: -5cqh; width: min(40cqw, 50cqh); transform: translateX(-50%); }
+.little-prints { position: absolute; right: calc(6cqw + min(26cqw, 34cqh)); bottom: 3cqh; width: 17cqw; }
+.put-down { position: absolute; z-index: 5; left: 12cqw; bottom: -1cqh; width: min(15cqw, 17cqh); transform: rotate(94deg); }
+.put-down.upright { left: 22cqw; transform: none; bottom: 0; }
+
+.staff-photo > div { position: absolute; bottom: calc((var(--i) - 4) * (var(--i) - 4) * -.4cqh + 1cqh); left: calc(-4cqw + var(--i) * 11.4cqw); width: min(19cqw, 36cqh); animation: rise .35s calc(var(--i) * 70ms) var(--overshoot) backwards; }
+.your-chair { position: absolute; z-index: 3; left: 50%; bottom: -12cqh; width: min(62cqw, 74cqh); transform: translateX(-50%); }
+.new-boss { position: absolute; z-index: 4; left: 50%; bottom: -9cqh; width: min(50cqw, 60cqh); margin-left: calc(min(50cqw, 60cqh) * -.42); animation: rise .4s .3s var(--overshoot) backwards; }
+@keyframes file-out { from { transform: translateX(-24cqw); } to { transform: translateX(100cqw); } }
 
 /* The first visit */
 .intro { min-height: 100dvh; display: grid; place-items: center; }
