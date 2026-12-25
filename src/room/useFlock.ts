@@ -37,6 +37,8 @@ type Watch = Place & {
   readonly geese: readonly Goose[];
   /** Geese that are sitting on a tool or in the chair, so they're busy. */
   readonly seated: ReadonlySet<number>;
+  /** Busy arriving or honking, so it stays on the floor instead of wandering off. */
+  readonly hold?: number | null;
   readonly calm: boolean;
 };
 
@@ -128,9 +130,9 @@ export function useFlock(watch: Watch): { readonly birds: readonly Bird[]; at(po
     };
     const stop = roam(ids ? ids.split(',').map(Number) : [], {
       idea(id) {
-        const { drawn, free, friday, seated } = latest.current;
+        const { drawn, free, friday, seated, hold } = latest.current;
         const bird = birdsNow.current.find((one) => one.id === id);
-        if (!bird || bird.going || seated.has(id) || document.hidden) return undefined;
+        if (!bird || bird.going || seated.has(id) || id === hold || document.hidden) return undefined;
         const open = posts.filter((post) => drawn[post] && free[post] && !birdsNow.current.some((other) => other.post === post));
         return pick<Doing>(['stare', 'peck', 'honk', 'carry', 'headset', ...(drawn.tray ? [] : (['nap'] as const)), ...open, ...(friday ? (['door', 'door'] as const) : [])]);
       },

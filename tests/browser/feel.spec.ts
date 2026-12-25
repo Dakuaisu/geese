@@ -79,6 +79,23 @@ test.describe('geese keep to themselves', () => {
     await page.locator('.worker .under').dispatchEvent('pointerdown');
     await expect(page.locator('.worker use[href="#goose-honk"]')).toHaveCount(1);
   });
+  test('a new goose stays on the floor until its slip is read', async ({ page }) => {
+    await page.addInitScript(() => { Math.random = () => 0.85; });
+    await remember(page, atWork(lastReport(3, true)));
+    await page.clock.install({ time: new Date('2027-01-05T11:59:00') });
+    await page.goto('./');
+    await expect(page.locator('.report')).toBeVisible();
+    await stopTheClock(page);
+    await button(page, 'LGTM').click();
+    const slip = page.getByRole('dialog', { name: 'A goose got in' });
+    for (let i = 0; i < 40 && (await slip.count()) === 0; i++) await page.clock.runFor(250);
+    await expect(slip).toBeVisible();
+    for (let i = 0; i < 32; i++) {
+      await expect(page.locator('.bird'), `after ${i * 500}ms`).toHaveCount(1);
+      await expect(page.locator('.honk-text'), `after ${i * 500}ms`).toBeVisible();
+      await page.clock.runFor(500);
+    }
+  });
 });
 
 test.describe('toys', () => {

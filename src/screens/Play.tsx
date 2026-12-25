@@ -62,8 +62,11 @@ export function Play({ session, sign, from, onLeave }: Props) {
   const trayIsOut = toolsAreOut && layout !== 'phone' && shown.phase !== 'last';
   const reportIsOut = job !== null && stage.paper !== 'none' && !stage.chip;
   const free = (tool: ToolId) => !busy && toolsToday(shown).includes(tool) && !isBlocked(shown, tool);
+  const holding = stage.honk !== null || stage.missed !== null || (working && stage.door === 'open' && !stage.caught)
+    ? (shown.geese.at(-1)?.id ?? null)
+    : null;
   const flock = useFlock({
-    geese: shown.geese, seated, calm, spots: floorSpots[layout], door: layout === 'phone' ? 92 : 91, middle: 50,
+    geese: shown.geese, seated, hold: holding, calm, spots: floorSpots[layout], door: layout === 'phone' ? 92 : 91, middle: 50,
     friday: shown.mode === 'story' && shown.day % 5 === 0,
     drawn: { clock: toolsAreOut && layout !== 'phone', tray: trayIsOut, tub: toolsAreOut, phone: toolsAreOut, report: reportIsOut },
     free: { clock: true, tray: true, tub: free('tub'), phone: free('phone'), report: stage.paper === 'here' && !busy },
