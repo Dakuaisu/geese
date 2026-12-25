@@ -110,6 +110,11 @@ test.describe('toys', () => {
         start.call(this, when, ...rest);
       };
     }
+    const hush = AudioParam.prototype.setTargetAtTime;
+    AudioParam.prototype.setTargetAtTime = function (this: AudioParam, target: number, start: number, constant: number) {
+      if (target === 0) (globalThis as unknown as { hushed: number }).hushed++;
+      return hush.call(this, target, start, constant);
+    };
   });
   const takeOut = async (page: Page, tool: string, id: string, lessMotion: boolean) => {
     const { story, number } = claimAbout(id);
@@ -135,6 +140,15 @@ test.describe('toys', () => {
     await takeOut(page, 'phone', 'called', true);
     await page.waitForTimeout(100);
     expect((await notes(page)).length).toBeGreaterThan(0);
+  });
+
+  test('skipping a toy stops its sound', async ({ page }) => {
+    await takeOut(page, 'phone', 'called', false);
+    await page.waitForTimeout(100);
+    expect(await page.evaluate(() => (globalThis as unknown as { hushed: number }).hushed)).toBe(0);
+    await page.mouse.click(10, 10);
+    await expect(page.locator('.toy-panel')).toHaveCount(0);
+    expect(await page.evaluate(() => (globalThis as unknown as { hushed: number }).hushed)).toBeGreaterThan(0);
   });
 });
 
