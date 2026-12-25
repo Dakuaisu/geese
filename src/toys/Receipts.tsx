@@ -2,16 +2,20 @@ import { useEffect } from 'react';
 import { playSound } from '../sound/player';
 import { cssVars } from '../ui/Art';
 import { papersIn } from './papers';
-import { ToyFrame, useDrag, useSteps, type ToyProps } from './toy';
+import { ToyFrame, useDrag, useSettled, useSteps, type ToyProps } from './toy';
 
 /** How many are on the spike before anyone touches it. It's always the same, so it doesn't say how many of them matter. */
 const ON_THE_SPIKE = 5;
+const EACH_MS = 430;
+const LIFTS_MS = 340;
 
 /** They come off the spike one at a time. Adding them up is the player's job. */
-export function Receipts({ text, playing, play, calm }: ToyProps) {
+export function Receipts(props: ToyProps) {
+  const { text, playing, play, calm } = props;
   const drag = useDrag(play);
   const papers = papersIn(text);
-  const step = useSteps(playing, papers.length, 480, calm);
+  const step = useSteps(playing, papers.length, EACH_MS, calm);
+  useSettled(props, (papers.length - 1) * EACH_MS + LIFTS_MS);
   useEffect(() => { if (step >= 0) playSound('flick'); }, [step]);
   const left = ON_THE_SPIKE - 1 - step;
 

@@ -139,6 +139,26 @@ test('a report says what was picked, and “Copied” only means this one', asyn
   await expect(report(page).locator('.say')).toHaveText(picked);
 });
 
+test('picked claims stay in sight, can be taken out, and say what could catch them', async ({ page }) => {
+  await page.goto('./#/write');
+  await button(page, /Gary Turbo/).click();
+  await button(page, 'All green.').click();
+  await button(page, 'All the tests pass.').click();
+  await button(page, 'It works.').click();
+  await button(page, 'Every duck floats.').click();
+  await button(page, 'It’s finished.').click();
+  const picked = page.locator('.picked button');
+  await expect(picked).toHaveText(['All the tests pass.', 'Every duck floats.']);
+  await expect(picked.first()).toBeInViewport();
+  await picked.first().click();
+  await expect(picked).toHaveText(['Every duck floats.']);
+  await button(page, 'Every box is full.').click();
+  await button(page, 'I was there.').click();
+  await button(page, 'I locked the back door.').click();
+  await button(page, 'Next').click();
+  await expect(page.locator('.choices li small')).toHaveText(['Bathtub, 30 min', 'Scale, 30 min', 'Security camera, 60 min']);
+});
+
 test('broken links end up in the post', async ({ page, baseURL }) => {
   const isFine = watch(page, baseURL);
   const pack = (value: unknown) => Buffer.from(JSON.stringify(value)).toString('base64url');

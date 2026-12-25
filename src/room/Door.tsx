@@ -28,6 +28,7 @@ export function StoreroomDoor({ state, onTap }: { readonly state: 'shut' | 'open
       <div className="storeroom" data-state={state} data-knocking={onTap ? '' : undefined}>
         <div className="inside" />
         <div className="leaf"><p>Storeroom</p><span className="knob" /></div>
+        {onTap && <svg className="knocks" viewBox="0 0 26 44" aria-hidden="true"><path d="M4 10 17 4M6 22h17M4 34l13 6" /></svg>}
       </div>
       {onTap && <button className="storeroom-hit" onClick={onTap} aria-label="The storeroom door. Something is knocking." />}
     </>

@@ -2,13 +2,35 @@ import { NORMAL_VOLUME, changeSettings, getSave, isMuted } from '../save';
 import { toast } from '../ui/Toast';
 import { VARY, recipes, type Noise, type Recipe, type SoundId, type Tone } from './recipes';
 
-let audio: { readonly context: AudioContext; readonly noise: AudioBuffer } | null = null;
+type Speaker = { readonly context: BaseAudioContext; readonly noise: AudioBuffer; readonly out: AudioNode };
+let audio: (Speaker & { readonly context: AudioContext }) | null = null;
 
 function makeNoise(context: BaseAudioContext) {
   const buffer = context.createBuffer(1, context.sampleRate, context.sampleRate);
   const samples = buffer.getChannelData(0);
   for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
   return buffer;
+}
+
+/** Anything quieter than this goes out exactly as it is. */
+const UNTOUCHED = 0.75;
+/** Louder than this never happens, even with everything at once. */
+const LOUDEST = 4;
+
+/** Everything goes out through here. When sounds land on top of each other, the peaks are rounded off, so they never crackle. */
+function makeOutput(context: BaseAudioContext): AudioNode {
+  const room = 1 - UNTOUCHED;
+  const shaper = context.createWaveShaper();
+  shaper.curve = Float32Array.from({ length: 4001 }, (_, i) => {
+    const level = (i / 2000 - 1) * LOUDEST;
+    const over = Math.abs(level) - UNTOUCHED;
+    return over <= 0 ? level : Math.sign(level) * (UNTOUCHED + room * Math.tanh(over / room));
+  });
+  // A curve only goes from -1 to 1, so what goes in is made smaller first.
+  const input = context.createGain();
+  input.gain.value = 1 / LOUDEST;
+  input.connect(shaper).connect(context.destination);
+  return input;
 }
 
 /** The page was closed or reloaded before sound could start, so there's nobody left to tell. */
@@ -20,7 +42,7 @@ function pageHasGone(error: unknown) {
 function wakeUp() {
   if (!audio) {
     const context = new AudioContext();
-    audio = { context, noise: makeNoise(context) };
+    audio = { context, noise: makeNoise(context), out: makeOutput(context) };
   }
   // A phone can leave this unanswered for good, so it's asked again on every tap until there's sound.
   if (audio.context.state !== 'running') void audio.context.resume().catch(pageHasGone);
@@ -91,28 +113,35 @@ function addLayer(context: BaseAudioContext, noise: AudioBuffer, layer: Tone | N
   source.stop(end);
 }
 
-/** Puts one recipe together. */
-function make(context: BaseAudioContext, noise: AudioBuffer, recipe: Recipe, volume: number) {
+/** Fast enough to be over, slow enough not to click. */
+const HUSH = 0.012;
+
+/** Puts one recipe together. Returns a way to stop it before it's done. */
+function make({ context, noise, out }: Speaker, recipe: Recipe, volume: number): () => void {
   const drift = recipe.vary ?? VARY;
   const pitch = 1 + (Math.random() * 2 - 1) * drift;
   const master = context.createGain();
   master.gain.value = volume;
-  master.connect(context.destination);
+  master.connect(out);
   for (const layer of recipe.layers) addLayer(context, noise, layer, pitch, master);
+  return () => { master.gain.setTargetAtTime(0, context.currentTime, HUSH); };
 }
 
 /** Its clock stops while it's asleep, so everything asked for then would come out at once, very loudly. Only one sound can wait. */
 let waitingSince = -1;
 
-export function playSound(id: SoundId, share = 1) {
+const nothingToStop = () => {};
+
+/** Returns a way to stop it, for sounds that belong to something that can be put away. */
+export function playSound(id: SoundId, share = 1): () => void {
   const { settings } = getSave();
-  if (!audio || isMuted(settings) || document.hidden) return;
-  const { context, noise } = audio;
+  if (!audio || isMuted(settings) || document.hidden) return nothingToStop;
+  const { context } = audio;
   if (context.state !== 'running') {
-    if (context.currentTime === waitingSince) return;
+    if (context.currentTime === waitingSince) return nothingToStop;
     waitingSince = context.currentTime;
   }
-  make(context, noise, recipes[id], settings.volume * share);
+  return make(audio, recipes[id], settings.volume * share);
 }
 
 export function switchSound() {

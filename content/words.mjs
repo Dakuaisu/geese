@@ -103,10 +103,14 @@ export const lastReport = {
   susanHelps: 'Susan rolls in. “Sorry. I kept the tapes.” You have an extra hour.',
 };
 
+const hourNames = ['twelve', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven'];
+const sayTime = (clock) => `${clock % 60 === 0 ? '' : 'half past '}${hourNames[Math.floor(clock / 60) % 12]}`;
+
+// `clock` is minutes after midnight. The last report starts at 15:00, or 17:30 with the desk lamp, and each check takes an hour.
 export const endings = {
   keep: { title: 'Days since last goose: 1', text: ['The insurance company watched the tape.', 'Chip is a television in the canteen now. He does the weather.', 'Susan runs the company. She checks everything twice.', 'You still get to sign it.'] },
   replaced: { title: 'Days since last human: 0', text: ['You approved the report. It said we don’t need you.', 'AutoLGTM signs everything now.', 'By Tuesday there were 400 geese.', 'Every report says there are none.'] },
-  left: { title: 'You went home at three', text: ['You put the stamp down and picked up the gosling.', 'It fits in your coat.', 'Nobody has checked anything since.', 'You sleep very well.'] },
+  left: { title: (clock) => `You went home at ${sayTime(clock)}`, text: ['You put the stamp down and picked up the gosling.', 'It fits in your coat.', 'Nobody has checked anything since.', 'You sleep very well.'] },
   takeover: { title: 'The geese are in charge now', text: ['Ten geese is a quorum.', 'They’ve cancelled all meetings.', 'Output is up 40%. We checked.'] },
 };
 

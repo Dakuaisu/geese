@@ -11,7 +11,7 @@
 .tool b { font-weight: 700; padding: .08em .5em; border-radius: 6px; margin-top: calc(5 * var(--u)); }
 .tool small { font-size: .9em; color: var(--desk-text); }
 .tool .key { position: absolute; top: 0; left: 4px; }
-.tool:not([data-look='no-time']):hover svg.art { transform: translateY(-3px); }
+.tool:not([aria-disabled]):hover svg.art { transform: translateY(-3px); }
 .tool[data-look='dim'] svg.art, .tool[data-look='no-time'] svg.art { opacity: .32; transform: scale(.86); }
 .tool[data-look='lit'] svg.art, .tool[data-look='picked'] svg.art { transform: translateY(-4px) scale(1.04); }
 .tool[data-look='lit'] b, .tool[data-look='picked'] b { background: var(--duck); color: var(--ink); }
@@ -42,6 +42,13 @@
 .sticker { display: inline-flex; align-items: center; gap: .3em; font-size: .74em; font-weight: 700; color: #6b4a07; }
 .sticker svg { width: 1.7em; }
 
+/* The end of the report is out of sight. It's a sign, not a button. */
+.paper[data-more]::after {
+  content: ''; position: absolute; z-index: 1; right: calc(16 * var(--u)); bottom: calc(72 * var(--u)); width: 32px; height: 32px; border-radius: 50%; pointer-events: none;
+  background: var(--desk-edge) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' d='m3.5 6 4.5 4.5L12.500 6'/%3E%3C/svg%3E") center / 20px no-repeat;
+}
+:root[data-layout='phone'] .paper[data-more]::after { bottom: 8px; }
+
 /* Slips */
 .slips { grid-area: 1 / 1; justify-self: end; width: calc(256 * var(--u)); margin: calc(-7 * var(--u)) calc(-74 * var(--u)) calc(-7 * var(--u)) 0; pointer-events: none; display: grid; }
 .slip { scroll-margin-block: 14px; transform: rotate(2deg); filter: drop-shadow(0 2px 0 rgb(0 0 0 / .28)); }
@@ -71,8 +78,8 @@
 .stamps { position: relative; display: flex; gap: calc(28 * var(--u)); margin-top: calc(20 * var(--u)); }
 .stamp { position: relative; display: grid; justify-items: center; gap: calc(8 * var(--u)); color: #fff; font-weight: 700; font-size: calc(var(--text) * clamp(16px, 21 * var(--u), 32px)); border-radius: 8px; }
 .stamp svg { width: calc(118 * var(--u)); transition: transform .12s; }
-.stamp:hover svg { transform: translateY(-4px) rotate(-2deg); }
-.stamp:active svg { transform: translateY(6px); }
+.stamp:not([aria-disabled]):hover svg { transform: translateY(-4px) rotate(-2deg); }
+.stamp:not([aria-disabled]):active svg { transform: translateY(6px); }
 .stamp .key { position: absolute; top: 0; left: 0; }
 
 .tray { width: calc(264 * var(--u)); text-align: center; color: var(--desk-text); }
@@ -150,8 +157,7 @@
   .right { grid-area: 3 / 1; align-items: stretch; }
   .shelf { display: flex; width: 100%; height: auto; gap: 2px; justify-content: safe center; padding: 4px 6px 2px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
   .tool { flex: 0 0 auto; width: max-content; min-width: calc(84px * max(1, var(--text) * .9)); grid-template-rows: 60px auto auto; padding: 4px 3px; }
-  .tool svg.art { width: 78px; }
-  .tool svg.art { max-height: 58px; }
+  .tool svg.art { width: 78px; max-height: 58px; }
   .tool b { margin-top: 3px; white-space: nowrap; font-size: .94em; padding: .02em .4em; }
   .tool small { font-size: .84em; }
   .paper { padding: 0; box-shadow: none; overflow: hidden; }
@@ -176,10 +182,26 @@
   .stamps { gap: 10px; margin: 0; }
   .stamp { flex: 1; font-size: min(calc(var(--text) * 21px), 6vw); white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 60px; padding: 4px; border-radius: 9px; background: var(--c); }
   .stamp svg { width: 36px; }
-  .stamp:hover svg { transform: none; }
+  .stamp:not([aria-disabled]):hover svg { transform: none; }
   .desk-items { position: absolute; z-index: 4; right: 6px; bottom: 0; gap: 3px; pointer-events: none; }
   .desk-items svg { width: 26px; }
   .stamps .pointing-hand { width: 46px; left: calc(50% - 23px); top: -44px; rotate: 180deg; }
+}
+
+/* With seven or eight tools in a low window, the words go next to the pictures instead of squeezing them flat. */
+@media (max-height: 800px) {
+  :root[data-layout='wide'] .shelf[data-rows='4'] { width: 100%; }
+  :root[data-layout='wide'] .shelf[data-rows='4'] .tool { grid-template: 1fr auto auto 1fr / minmax(0, 4fr) minmax(0, 7fr); column-gap: 4px; justify-items: start; text-align: left; }
+  :root[data-layout='wide'] .shelf[data-rows='4'] .tool svg.art { grid-area: 1 / 1 / -1 / 2; align-self: center; max-height: 100%; }
+  :root[data-layout='wide'] .shelf[data-rows='4'] .tool b { grid-area: 2 / 2; margin: 0; }
+  :root[data-layout='wide'] .shelf[data-rows='4'] .tool small { grid-area: 3 / 2; padding: 0 .55em; white-space: nowrap; }
+}
+@media (max-height: 700px) {
+  :root[data-layout='mid'] .desk { grid-template-columns: calc(256px * var(--text)) minmax(0, 1fr) calc(112px * var(--text)); }
+  :root[data-layout='mid'] .shelf[data-rows='4'] .tool { grid-template: 1fr auto auto 1fr / 42px minmax(0, 1fr); column-gap: 4px; justify-items: start; text-align: left; font-size: calc(var(--text) * 13.5px); }
+  :root[data-layout='mid'] .shelf[data-rows='4'] .tool svg.art { grid-area: 1 / 1 / -1 / 2; align-self: center; max-height: 100%; }
+  :root[data-layout='mid'] .shelf[data-rows='4'] .tool b { grid-area: 2 / 2; margin: 0; padding: .05em .3em; line-height: 1.1; }
+  :root[data-layout='mid'] .shelf[data-rows='4'] .tool small { grid-area: 3 / 2; padding: 0 .3em; white-space: nowrap; }
 }
 
 /* Room for the key in front of the words, in every layout. */

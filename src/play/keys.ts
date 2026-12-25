@@ -44,6 +44,7 @@ export function useSkipping(session: Session) {
   useEffect(() => {
     const press = (event: Event) => {
       if (event instanceof KeyboardEvent && event.repeat) return;
+      if (event instanceof PointerEvent && event.target instanceof Element && event.target.closest('[data-regrab]')) return;
       if (session.press()) hurried = { button: buttonOf(event.target) };
     };
     addEventListener('pointerdown', press, { capture: true });

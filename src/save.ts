@@ -21,7 +21,7 @@ export type Settings = {
 /** What was earned. It outlives a story that is started again. */
 export type Earned = {
   readonly met: boolean;
-  /** How far the pointing hand got on the first report: claim, bathtub, stamps, finished. */
+  /** 3 once the first report is stamped, and then the pointing hand is never needed again. Older versions also counted the steps before that. */
   readonly taught: 0 | 1 | 2 | 3;
   readonly daysDone: number;
   readonly seen: readonly Kind[];

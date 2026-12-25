@@ -38,30 +38,33 @@ export function PlayWall({ stage, flock, seated, inChair, cost, text, layout, ch
   const newest = shown.geese.at(-1);
   const speaker = newest && honk ? { id: newest.id, says: honk, pose: missed ? ('stare' as const) : ('honk' as const) } : null;
   const lanyard = shown.geese.length >= MANY_GEESE ? (shown.geese.find((goose) => !seated.has(goose.id))?.id ?? null) : null;
-  const under = shown.geese.find((goose) => goose.id === inChair);
+  const under = flock.birds.find((bird) => bird.id === inChair);
   const onClock = flock.at('clock');
-  // Whatever was being said before a reload isn't said again.
-  const [saidBefore] = useState(says);
+  // Whatever was being said before a reload isn't said again. After that, everything is, even if it's the same line.
+  const [saidBefore, setSaidBefore] = useState(says);
+  if (saidBefore !== null && says !== saidBefore) setSaidBefore(null);
   const showStoreroom = stage.storeroom === 'open' || onStoreroom !== undefined;
 
   const evening = shown.phase === 'evening';
+  // Moving a goose takes time, and that can be done before the day starts.
+  const showClock = working || shown.phase === 'morning';
   const someLeft = evening && shown.tally.wentHome + shown.tally.weekend > 0;
   const susanLeaves = evening && shown.mode === 'story' && shown.day === 10;
 
   let seat: ReactNode = null;
   if (susanLeaves) seat = <Worker who="susan" className="wheeled-out" />;
   else if (chipIsHere) seat = <Chip className="arriving" />;
-  else if (job && chair !== 'empty') seat = job.worker === 'chip' ? <Chip className={chair} /> : <Worker key={shown.tray[0]} who={job.worker} className={chair} on={under} />;
+  else if (job && chair !== 'empty') seat = job.worker === 'chip' ? <Chip className={chair} /> : <Worker key={shown.tray[0]} who={job.worker} className={chair} on={under} onTapGoose={() => { if (under) flock.honkBack(under.id); }} />;
 
   return (
     <section className="wall wall-tiles" aria-label="The office">
       {layout === 'phone' ? <p className="count">{text.pill}</p> : <Sign {...text} />}
       <BackToFront onLeave={onLeave} />
       <Unmute />
-      {working && (
+      {showClock && (
         <>
           {layout !== 'phone' && <Clock now={shown.clock} end={shown.end} cost={cost} />}
-          {onClock && <GooseArt className="on-clock" kind={onClock.kind} />}
+          {onClock && <GooseArt className="on-clock" kind={onClock.kind} pose={onClock.pose} onTap={() => flock.honkBack(onClock.id)} />}
           <p className="time">{layout === 'phone' && <Clock now={shown.clock} end={shown.end} cost={cost} small />}{timeText(shown.clock)}{shown.phase === 'work' && <span>, {waiting} left</span>}</p>
         </>
       )}
@@ -72,7 +75,7 @@ export function PlayWall({ stage, flock, seated, inChair, cost, text, layout, ch
       {shown.gosling && <Gosling />}
       {caught && <CaughtGoose {...caught} onTheLeft={layout === 'phone'} />}
       {seat}
-      {says && chair !== 'arriving' && <p className="bubble" key={says}><Typed text={says} voice={`speech-${job?.worker ?? 'chip'}`} instant={says === saidBefore} /></p>}
+      {says && chair !== 'arriving' && <p className="bubble" key={says} data-leaving={chair === 'leaving' || undefined}><Typed text={says} voice={`speech-${job?.worker ?? 'chip'}`} instant={says === saidBefore} /></p>}
       {layout === 'phone' && <DeskItems owned={shown.items} />}
       {shown.geese.length > 0 && <button className="honk-back" onClick={() => flock.honkBack(shown.geese[0]?.id ?? 0)}>Honk at the geese</button>}
     </section>

@@ -41,4 +41,6 @@ const subscribe = (listener: () => void) => {
   };
 };
 export const useLayout = () => useSyncExternalStore(subscribe, () => layout);
+/** For a phone held sideways, where the tools don't scroll. */
+export const useSideways = () => useSyncExternalStore(subscribe, isSideways);
 export const useCalm = () => useSyncExternalStore(subscribe, isCalm);

@@ -107,3 +107,13 @@ test('a goose can be moved before the day starts', async ({ page }) => {
   await startWork(page);
   await expect(page.locator('.time')).toContainText('9:20');
 });
+
+test('the front desk notices a new day when the player comes back to it', async ({ page }) => {
+  await page.clock.install({ time: new Date('2027-01-05T23:50:00') });
+  await remember(page, save());
+  await page.goto('./');
+  await expect(button(page, /^Today’s shift/)).toContainText('Shift 13. 6 reports.');
+  await page.clock.setFixedTime(new Date('2027-01-06T00:10:00'));
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await expect(button(page, /^Today’s shift/)).toContainText('Shift 14. 6 reports.');
+});

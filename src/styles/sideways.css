@@ -13,6 +13,7 @@
   .door, .door-hit { right: calc(var(--right) - 4px); }
   .storeroom, .storeroom-hit { left: calc(var(--left) + 106px); height: 52%; }
   .wall > .worker { height: 122%; bottom: -30%; }
+  .wall > .worker.on-goose { scale: .86; }
   .wall > .chip { width: 140px; margin-left: -70px; top: -8px; }
   .bubble { left: calc(43% + 52px); right: auto; top: 48px; max-width: calc(57% - 128px); padding: 6px 11px; font-size: calc(min(var(--text), 1.15) * 14.5px); line-height: 1.25; }
   .flock { --bird: 64px; }
@@ -57,8 +58,6 @@
   .writer-step { flex: 1; }
   .writer > .answers { flex-direction: column; justify-content: center; width: 124px; margin: 0; }
   .writer > .answers .button { flex: none; }
-  .kinds { min-height: 44px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-  .kinds button { flex: none; }
 
   .ending { min-height: 300px; }
   .ending-sign { top: 10px; max-width: 92vw; font-size: calc(min(var(--text), 1.2) * 24px); }

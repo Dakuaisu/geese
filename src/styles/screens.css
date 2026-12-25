@@ -76,9 +76,24 @@
 .pick-worker button[aria-pressed='true'] { background: var(--duck); }
 :root .pick-worker .worker { position: static; width: auto; height: calc(104 * var(--u)); min-height: 84px; margin: 0; translate: none; }
 .kinds { display: flex; flex-wrap: wrap; gap: 6px; }
-.kinds button { min-height: 44px; padding: 0 .8em; background: var(--claim); border-radius: 99px; font-weight: 700; font-size: .94em; }
+.kinds button { min-height: 44px; padding: 0 .62em; background: var(--claim); border-radius: 99px; font-weight: 700; font-size: .94em; }
 .kinds button[aria-pressed='true'] { background: var(--ink); color: #fff; }
+/* Three places, so the list below doesn't jump when one is filled. They stay in sight while it scrolls. */
+.picked { position: sticky; z-index: 1; top: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding-bottom: 4px; background: #fff; }
+.picked li { min-height: 48px; display: grid; border: 2px dashed var(--line); border-radius: 7px; }
+.picked li:has(button) { border: 0; }
+.picked i { place-self: center; color: var(--grey); font-style: normal; font-weight: 700; }
+.picked button { display: flex; align-items: center; justify-content: space-between; gap: .4em; padding: .3em .6em; text-align: left; background: var(--duck); border-radius: 7px; font-size: .84em; line-height: 1.2; }
+.picked span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.picked svg { flex: none; width: 11px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
 .choices { display: grid; gap: 7px; }
+.choices small { display: block; padding: .15em .8em .2em; color: var(--grey); font-size: .88em; }
+:root:not([data-layout='phone']) .choices li:has(small) { display: grid; grid-template-columns: minmax(0, 1fr) 11em; align-items: center; }
+/* In a low window, seeing all three claims matters more. */
+@media (max-height: 700px) { :root:not([data-layout='phone']) .small-print, :root[data-sideways] .small-print { display: none; } }
+/* One row that scrolls, like the tools, so there's room for the claims. */
+:root[data-layout='phone'] .kinds { min-height: 44px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+:root[data-layout='phone'] .kinds button { flex: none; }
 .choices button, .written li { width: 100%; min-height: 48px; display: flex; align-items: center; gap: .6em; padding: .45em .7em; text-align: left; background: var(--claim); border-radius: 7px; }
 .choices button:hover { background: #dcebe9; }
 .choices button[aria-pressed='true'] { background: var(--duck); }

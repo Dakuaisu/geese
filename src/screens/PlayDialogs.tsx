@@ -67,7 +67,7 @@ export function Reading({ stage, onRead }: { readonly stage: Stage; readonly onR
     return (
       <Dialog className="susan-dialog" label="Susan" onClose={onRead}>
         <Worker who="susan" />
-        <p className="speech">{lastReport.susanHelps}</p>
+        <p className="speech"><Typed text={lastReport.susanHelps} voice="speech-susan" /></p>
         <button className="button" autoFocus onClick={onRead}>Thank you, Susan</button>
       </Dialog>
     );

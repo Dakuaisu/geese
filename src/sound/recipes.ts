@@ -37,17 +37,17 @@ export const recipes = {
   splash: { name: 'Splash', layers: [{ noise: true, length: 0.25, attack: 0.01, hold: 0.2, gain: 0.45, filter: { type: 'lowpass', from: 2000, to: 500 } }] },
   duck: { name: 'Rubber duck', layers: [{ wave: 'sine', from: 900, via: 1500, to: 1100, length: 0.14, attack: 0.01, hold: 0.6, gain: 0.22 }] },
   phone: { name: 'Phone', layers: [
-    ...repeat(2, (i) => ({ wave: 'sine' as const, from: 440, at: i * 0.6, length: 0.4, attack: 0.01, hold: 0.95, gain: 0.13 })),
-    ...repeat(2, (i) => ({ wave: 'sine' as const, from: 480, at: i * 0.6, length: 0.4, attack: 0.01, hold: 0.95, gain: 0.13 })),
-    { noise: true, at: 1.2, length: 0.015, gain: 0.5, filter: { type: 'highpass', from: 1500 } }] },
+    ...repeat(2, (i) => ({ wave: 'sine' as const, from: 440, at: i * 0.39, length: 0.28, attack: 0.01, hold: 0.95, gain: 0.13 })),
+    ...repeat(2, (i) => ({ wave: 'sine' as const, from: 480, at: i * 0.39, length: 0.28, attack: 0.01, hold: 0.95, gain: 0.13 })),
+    { noise: true, at: 0.76, length: 0.015, gain: 0.5, filter: { type: 'highpass', from: 1500 } }] },
   scale: { name: 'Scale', layers: [{ wave: 'triangle', from: 1200, length: 0.3, gain: 0.3 }] },
   test: { name: 'Test button', layers: [
     { noise: true, length: 0.04, gain: 0.7, filter: { type: 'lowpass', from: 600 } },
     { wave: 'sine', from: 140, to: 70, length: 0.09, gain: 0.7 },
-    ...repeat(6, (i) => ({ wave: 'square' as const, from: 440 + i * 110, at: 0.25 + i * 0.2, length: 0.05, gain: 0.07 }))] },
+    ...repeat(6, (i) => ({ wave: 'square' as const, from: 440 + i * 110, at: 0.17 + i * 0.17, length: 0.05, gain: 0.07 }))] },
   camera: { name: 'Security camera', layers: [
-    { noise: true, length: 1.2, attack: 0.05, hold: 0.95, gain: 0.07, filter: { type: 'bandpass', from: 1800, to: 2600, q: 0.8 } },
-    { noise: true, at: 1.24, length: 0.03, gain: 0.5, filter: { type: 'highpass', from: 1500 } }] },
+    { noise: true, length: 1.1, attack: 0.05, hold: 0.95, gain: 0.07, filter: { type: 'bandpass', from: 1800, to: 2600, q: 0.8 } },
+    { noise: true, at: 1.14, length: 0.03, gain: 0.5, filter: { type: 'highpass', from: 1500 } }] },
   flick: { name: 'Paper', layers: [{ noise: true, length: 0.05, attack: 0.01, gain: 0.25, filter: { type: 'highpass', from: 1800 } }] },
   bell: { name: 'Closing bell', layers: [
     { wave: 'sine', from: 660, length: 1.2, attack: 0.005, gain: 0.35 },

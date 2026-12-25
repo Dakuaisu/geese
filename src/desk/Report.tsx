@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { workers, type Kind } from '../engine/content';
 import { fits, hasUnchecked, type Job, type Slot, type State } from '../engine';
 import { slipKey, type Stage } from '../play/stage';
@@ -57,9 +57,19 @@ export function Report({ stage, job, from, showHand, crossing, onPick }: Props) 
     printed.current = job.slips.length;
   }, [job.slips.length]);
 
+  // On a small screen the end of the report can be out of sight.
+  const [more, setMore] = useState(false);
+  useEffect(() => {
+    const last = scroller.current?.lastElementChild;
+    if (!last) return undefined;
+    const watcher = new IntersectionObserver(([end]) => { if (end) setMore(end.intersectionRatio < 0.9); }, { threshold: [0, 0.25, 0.5, 0.75, 0.9, 1] });
+    watcher.observe(last);
+    return () => watcher.disconnect();
+  }, []);
+
   return (
     <article className="report" data-paper={stage.paper} aria-labelledby="report-title">
-      <div className="paper">
+      <div className="paper" data-more={(more && stage.paper === 'here') || undefined}>
         <div className="paper-text">
         <h1 id="report-title">Report from {nameOf(job)}{job.returns > 0 && job.worker !== 'chip' ? `, version ${job.returns + 1}` : ''}</h1>
         <p className="job">Job: {job.job}.{from && <> Sent by <bdi>{from}</bdi>.</>}</p>

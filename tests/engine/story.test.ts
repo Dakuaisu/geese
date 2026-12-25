@@ -1,6 +1,6 @@
 // Rules that arrive during the story, the last report and the endings.
 import { describe, expect, it } from 'vitest';
-import { claims, dealStory, guide, kinds, lastReport, signOff } from '../../src/engine/content';
+import { claims, dealStory, endingTitle, guide, kinds, lastReport, signOff } from '../../src/engine/content';
 import { act, daysSinceGoose, jump, signOffLine, start, storeroomKnocks, type State } from '../../src/engine';
 import { bring, bringLie, desk, eventsOf, finishDay, flock, play, slots, workday } from './helpers';
 
@@ -117,6 +117,13 @@ describe('endings', () => {
   });
   it('left: the door', () => {
     expect(play(lastDay(), { type: 'goHome' })).toMatchObject({ phase: 'ending', ending: 'left' });
+  });
+  it('left: says what the clock says', () => {
+    const at = (state: State) => endingTitle('left', play(state, { type: 'goHome' }).clock);
+    expect(at(lastDay())).toBe('You went home at three');
+    expect(at(play(lastDay(), { type: 'check', claim: 0, tool: 'lens' }))).toBe('You went home at four');
+    const lamp = play({ ...finishDay({ ...workday(15), items: ['lamp'], end: 17 * 60 + 30 }, { catching: true }) }, { type: 'next' });
+    expect(at(lamp)).toBe('You went home at half past five');
   });
   it('takeover: ten geese', () => {
     expect(play(bringLie({ ...workday(7), geese: flock(9) }), { type: 'approve' })).toMatchObject({ phase: 'takeover', ending: 'takeover' });

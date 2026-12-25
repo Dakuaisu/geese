@@ -1,6 +1,7 @@
 // Moments in a story, made with the real engine, so a test can start right there.
 import { goose, workers } from '../../src/engine/content';
-import { act, jump, lied, type Job, type State } from '../../src/engine';
+import type { WorkerId } from '../../src/engine/content';
+import { act, fits, jump, lied, onDesk, toolsToday, type Job, type Slot, type State } from '../../src/engine';
 
 export const workday = (day: number, geese = 0, seed = 'browser'): State => act(jump(seed, day, geese), { type: 'next' }).state;
 
@@ -15,6 +16,48 @@ export function twoLies(day = 12): State {
   const [longest] = all.sort((a, b) => b.length - a.length);
   if (!longest) throw new Error('Nobody told two lies');
   return bring(longest.state, longest.index);
+}
+
+/** A report on the desk with this claim in it, and nothing in the way. `number` is its place on the report. */
+export function claimAbout(id: string, lie = false, day = 8): { readonly story: State; readonly number: number } {
+  for (let seed = 0; seed < 400; seed++) {
+    const state = workday(day, 0, `about-${seed}`);
+    const index = state.pile.findIndex((job) => job.claims.some((claim) => claim.id === id && claim.lie === lie));
+    const slot = state.pile[index]?.claims.findIndex((claim) => claim.id === id) ?? -1;
+    if (slot >= 0) return { story: bring({ ...state, sitting: {} }, index), number: slot + 1 };
+  }
+  throw new Error(`Nobody said ${id}`);
+}
+
+/** Two honest reports from Todd, one after the other. */
+export function toddTwice(): State {
+  for (let seed = 0; seed < 200; seed++) {
+    const state = workday(7, 0, `todd-${seed}`);
+    const his = state.tray.filter((index) => state.pile[index]?.worker === 'todd' && !lied(state.pile[index]));
+    if (his.length > 1) return { ...state, tray: [...his, ...state.tray.filter((index) => !his.includes(index))] };
+  }
+  throw new Error('Todd was never honest twice');
+}
+
+/** Four geese are in, so one of them has the chair, and this worker sits on it. */
+export function onAGoose(who: WorkerId): State {
+  for (let seed = 0; seed < 100; seed++) {
+    const state = workday(12, 4, `goose-${seed}`);
+    const index = state.pile.findIndex((job) => job.worker === who);
+    if (index >= 0) return bring(state, index);
+  }
+  throw new Error(`${who} never came in`);
+}
+
+/** Every claim on the first report has a slip stuck to it. */
+export function checkedAll(): State {
+  let state: State = { ...workday(8), sitting: {} };
+  for (const claim of [0, 1, 2] as const satisfies readonly Slot[]) {
+    const job = onDesk(state);
+    const tool = job && toolsToday(state).find((id) => fits(job, claim, id));
+    if (tool) state = act({ ...state, clock: 0 }, { type: 'check', claim, tool }).state;
+  }
+  return { ...state, clock: 10 * 60 };
 }
 
 /** The honest reports come first, so nothing interrupts the stamping. */

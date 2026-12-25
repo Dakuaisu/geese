@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { button, claim, remember, report, save, startWork } from './helpers';
-import { signedEverything, twoLies } from './stories';
+import { checkedAll, onAGoose, signedEverything, twoLies } from './stories';
 
 // These pick their own sizes, so once is enough.
 test.skip(({ viewport }) => viewport?.width !== 1440, 'Only needs to run once');
@@ -110,4 +110,48 @@ test('nobody misses Susan leaving, however many lies got in', async ({ page }) =
     await expect(page.locator('.missed-list li').nth(1)).toBeAttached();
     for (const line of ['Susan was wheeled out at five.', 'She said sorry to the door.']) await expect(page.getByText(line)).toBeInViewport({ ratio: 1 });
   }
+});
+
+test('workers sitting on a goose fit under the ceiling', async ({ page }) => {
+  const tall = (['kevin', 'nigel', 'gary'] as const).map((who) => onAGoose(who));
+  for (const [width, height] of [[1440, 900], [1920, 1080], [1366, 625], [1280, 720], [1024, 768], [900, 600], [768, 1024], [390, 844], [375, 667], [844, 390], [667, 331]] as const) {
+    await page.setViewportSize({ width, height });
+    for (const [i, story] of tall.entries()) {
+      await page.goto('./#/settings');
+      await page.evaluate((text) => localStorage.setItem('geese:v1', text), JSON.stringify(save({ atWork: true, games: { story } })));
+      await page.goto(`./?${width}.${i}`);
+      const top = await page.locator('.worker .body').evaluate((body) => body.getBoundingClientRect().top);
+      expect(top, `${story.pile[story.tray[0] ?? 0]?.worker} at ${width}x${height}`).toBeGreaterThanOrEqual(2);
+    }
+  }
+});
+
+test('tools can be told apart in a low window', async ({ page }) => {
+  for (const [width, height] of [[1366, 768], [1366, 625], [1280, 720], [1280, 600], [1024, 768], [900, 600]] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto(`./?${width}.${height}#/day/14`);
+    const heights = await page.locator('.tool svg').evaluateAll((all) => all.map((picture) => picture.getBoundingClientRect().height));
+    expect(heights).toHaveLength(8);
+    expect(Math.min(...heights), `${width}x${height}`).toBeGreaterThanOrEqual(38);
+    const cut = await page.locator('.tool').evaluateAll((all) => all.filter((tool) => tool.scrollWidth > tool.clientWidth + 1 || tool.scrollHeight > tool.clientHeight + 2).map((tool) => tool.textContent));
+    expect(cut, `${width}x${height}`).toEqual([]);
+  }
+});
+
+test('a report that goes on says so', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await remember(page, save({ atWork: true, games: { story: checkedAll() } }));
+  await page.goto('./');
+  const paper = page.locator('.paper');
+  await expect(paper).toHaveAttribute('data-more');
+  await page.locator('.paper-text').evaluate((text) => { text.scrollTop = text.scrollHeight; });
+  await expect(paper).not.toHaveAttribute('data-more');
+});
+
+test('with less motion, somebody can still be seen knocking', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./#/day/14');
+  await startWork(page);
+  await expect(page.locator('.knocks')).toBeVisible();
+  expect(await page.locator('.knocks').evaluate((marks) => getComputedStyle(marks).opacity)).toBe('1');
 });

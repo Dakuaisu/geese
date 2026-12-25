@@ -5,6 +5,9 @@ import { Art } from '../ui/Art';
 import { Typed } from '../ui/Typed';
 import { dayName } from './dayNames';
 
+/** Chip has to come down from the ceiling first. */
+const COMES_DOWN_MS = 480;
+
 type Props = { readonly shown: State; readonly step: 'chip' | 'card'; readonly onStep: () => void; readonly onStart: () => void };
 
 /** One new thing each morning: first what Chip says, then the rule. Never both at once. */
@@ -14,7 +17,7 @@ export function Morning({ shown, step, onStep, onStart }: Props) {
   if (step === 'chip') {
     return (
       <div className="chip-says" key="chip">
-        <p className="speech"><Typed text={morning.chip} voice="speech-chip" /></p>
+        <p className="speech"><Typed text={morning.chip} voice="speech-chip" after={COMES_DOWN_MS} /></p>
         <button className="button" autoFocus onClick={onStep}>Thanks, Chip</button>
       </div>
     );

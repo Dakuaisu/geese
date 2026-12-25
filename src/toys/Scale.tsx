@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
 import type { Claim } from '../engine/content';
 import { playSound } from '../sound/player';
-import { ToyFrame, useDrag, useSteps, type ToyProps } from './toy';
+import { cssVars } from '../ui/Art';
+import { ToyFrame, useDrag, useSettled, useSteps, type ToyProps } from './toy';
 
 type Reading = { readonly amount: number; readonly unit: 'kg' | 'g' };
 
@@ -44,10 +45,21 @@ function Load({ id, step, broken }: { readonly id: string; readonly step: number
   }
 }
 
-export function Scale({ claim, text, playing, play, calm }: ToyProps) {
-  const drag = useDrag(play);
+const REACH = { x: [-10, 205], y: [-22, 150] } as const;
+/** How long the needle swings for when there's one thing to weigh. With two or three, each is quicker, but it still settles before the next one lands. */
+const SWINGS_MS = 780;
+const paces = [1, 0.66, 0.5] as const;
+const CRUMPLES_MS = 1000;
+
+export function Scale(props: ToyProps) {
+  const { claim, text, playing, play, calm } = props;
+  const drag = useDrag(play, REACH);
   const weighed = readings(claim.id, text);
-  const step = useSteps(playing, weighed.length, 560, calm);
+  const pace = paces[weighed.length - 1] ?? 1;
+  const swing = SWINGS_MS * pace;
+  const step = useSteps(playing, weighed.length, swing + 10, calm);
+  const breaks = claim.id === 'holds' && claim.lie;
+  useSettled(props, breaks ? CRUMPLES_MS : (weighed.length - 1) * (swing + 10) + swing);
   const reading = weighed[Math.max(0, step)];
   const most = dialFor(claim, reading?.unit);
   const part = step < 0 || !reading ? 0 : Math.min(1, reading.amount / most);
@@ -55,8 +67,9 @@ export function Scale({ claim, text, playing, play, calm }: ToyProps) {
 
   return (
     <ToyFrame name="scale" hint="Put it on the scale" describe="A shop scale with a round dial, and something heavy next to it" box="0 0 340 300" {...{ playing, play, drag }}>
+      <g style={cssVars({ '--pace': pace })}>
       <path fill="#0f3a3e" d="M20 288h300v10H20z" />
-      <g className="plate" data-down={playing || undefined}>
+      <g className="plate" key={`plate${step}`} data-down={step >= 0 || undefined}>
         <rect x="52" y="128" width="236" height="16" rx="8" fill="#f4f7f6" /><rect x="154" y="142" width="32" height="26" fill="#9fb4b3" />
       </g>
       <path fill="#f0642b" d="M88 160h164c14 0 22 8 25 22l12 90c1 10-5 18-16 18H67c-11 0-17-8-16-18l12-90c3-14 11-22 25-22Z" />
@@ -72,10 +85,12 @@ export function Scale({ claim, text, playing, play, calm }: ToyProps) {
       })}
       <path className="needle" stroke="#c8321f" strokeWidth="5" strokeLinecap="round" d="M170 226v-42" style={{ transform: `rotate(${angle(part)}deg)` }} />
       <circle cx="170" cy="226" r="7" fill="#221f1e" />
-      <g className="load" key={claim.id === 'full' ? step : 'load'} data-on={playing || undefined}>
-        <Load id={claim.id} step={step} broken={claim.id === 'holds' && claim.lie && step >= 0} />
+      {/* The next one hops on from beside the scale, wherever the first was dropped from. */}
+      <g className="load" key={Math.max(0, step)} data-on={step >= 0 || undefined} style={step > 0 ? cssVars({ '--dx': '0px', '--dy': '0px' }) : undefined}>
+        <Load id={claim.id} step={step} broken={breaks && step >= 0} />
       </g>
       {reading && step >= 0 && <text className="reading" key={step} x="296" y="60" textAnchor="end">{reading.amount} {reading.unit}</text>}
+      </g>
     </ToyFrame>
   );
 }

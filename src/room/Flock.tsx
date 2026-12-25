@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type TransitionEvent } from 'react';
 import type { Kind } from '../engine/content';
 import { playSound } from '../sound/player';
 import { cssVars } from '../ui/Art';
@@ -16,6 +16,12 @@ type Props = {
   readonly speaker: { readonly id: number; readonly says: string; readonly pose: Pose } | null;
   readonly onTap: (id: number) => void;
 };
+
+/** Waddles for exactly as long as the walk. Turning round and fading are transitions too, and those are over much sooner. */
+const waddle = ({ currentTarget }: TransitionEvent<HTMLElement>) => {
+  currentTarget.toggleAttribute('data-walking', currentTarget.getAnimations().some((animation) => animation instanceof CSSTransition && animation.transitionProperty === 'transform'));
+};
+const waddles = { onTransitionRun: waddle, onTransitionEnd: waddle, onTransitionCancel: waddle } as const;
 
 /** The geese on the floor. The ones on the clock, in the bath and so on are drawn where they are. */
 export function Flock({ birds, seated, lanyard, staring, speaker, onTap }: Props) {
@@ -35,9 +41,7 @@ export function Flock({ birds, seated, lanyard, staring, speaker, onTap }: Props
       {floor.map((bird, i) => (
           <div
             key={bird.id} className="bird" data-going={bird.going || undefined} style={{ ...cssVars({ '--x': bird.x, '--ms': `${bird.ms}ms` }), zIndex: i % 2 }}
-            onPointerDown={() => onTap(bird.id)}
-            onTransitionRun={(event) => { event.currentTarget.dataset['walking'] = ''; }}
-            onTransitionEnd={(event) => { delete event.currentTarget.dataset['walking']; }}
+            onPointerDown={() => onTap(bird.id)} {...waddles}
           >
             <div className="turn" data-flip={bird.flip || undefined}>
               <GooseArt kind={bird.kind} pose={staring ? 'stare' : speaker?.id === bird.id ? speaker.pose : bird.pose} paper={bird.paper} headset={bird.headset} lanyard={lanyard === bird.id} />
@@ -82,9 +86,7 @@ export function Gosling() {
   }, []);
   return (
     <div
-      className="gosling" ref={ref} data-flip="false" style={cssVars({ '--x': 60 })} onPointerDown={() => playSound('gosling')}
-      onTransitionRun={(event) => { event.currentTarget.dataset['walking'] = ''; }}
-      onTransitionEnd={(event) => { delete event.currentTarget.dataset['walking']; }}
+      className="gosling" ref={ref} data-flip="false" style={cssVars({ '--x': 60 })} onPointerDown={() => playSound('gosling')} {...waddles}
     >
       <div className="turn"><GooseArt kind={null} /></div>
     </div>

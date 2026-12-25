@@ -17,43 +17,56 @@ export type ToyProps = {
   readonly calm: boolean;
 };
 
-type Offset = { readonly x: number; readonly y: number };
+export type Point = { readonly x: number; readonly y: number };
+/** How far something can go from where it rests, least and most, so it stays in the picture. */
+type Reach = { readonly x: readonly [number, number]; readonly y: readonly [number, number] };
+
+const START: Point = { x: 0, y: 0 };
+export const between = (value: number, [least, most]: readonly [number, number]) => Math.min(most, Math.max(least, value));
 
 /** A finger, a pen or the left button. The right one opens a menu, and on a Mac so does the left one with Control held. */
 export const isMainButton = ({ button, ctrlKey }: PointerEvent) => button === 0 && !ctrlKey;
 
-/** Follows a finger or a mouse, in the units of the drawing. Letting go anywhere counts: the result never depends on skill. */
-export function useDrag(onDrop: () => void) {
-  const from = useRef<{ x: number; y: number; scale: number } | null>(null);
-  const [offset, setOffset] = useState<Offset>({ x: 0, y: 0 });
+/** Where a finger or a mouse is, in the units of the drawing. */
+export function inDrawing(event: PointerEvent<HTMLElement>): Point | null {
+  const matrix = event.currentTarget.querySelector('svg')?.getScreenCTM();
+  return matrix ? new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse()) : null;
+}
+
+/** Follows a finger or a mouse. Letting go anywhere counts: the result never depends on skill. What was held stays where it was let go, and plays from there. */
+export function useDrag(onDrop: () => void, reach?: Reach) {
+  const [{ from, to }, setPath] = useState({ from: START, to: START });
   const [held, setHeld] = useState(false);
+  const moved: Point = { x: to.x - from.x, y: to.y - from.y };
+  const follow = (event: PointerEvent<HTMLElement>) => {
+    const at = held && inDrawing(event);
+    if (at) setPath({ from, to: at });
+  };
   const drop = () => {
-    if (!from.current) return;
-    from.current = null;
+    if (!held) return;
     setHeld(false);
-    setOffset({ x: 0, y: 0 });
     onDrop();
   };
   return {
-    offset, held,
+    held, from, to,
+    offset: reach ? { x: between(moved.x, reach.x), y: between(moved.y, reach.y) } : moved,
     handlers: {
       onPointerDown(event: PointerEvent<HTMLElement>) {
-        if (!isMainButton(event)) return;
-        const drawing = event.currentTarget.querySelector('svg')?.getScreenCTM();
-        from.current = { x: event.clientX, y: event.clientY, scale: drawing?.a || 1 };
+        const at = isMainButton(event) && inDrawing(event);
+        if (!at) return;
+        setPath({ from: at, to: at });
         setHeld(true);
         event.currentTarget.setPointerCapture(event.pointerId);
       },
-      onPointerMove(event: PointerEvent<HTMLElement>) {
-        const start = from.current;
-        if (start) setOffset({ x: (event.clientX - start.x) / start.scale, y: (event.clientY - start.y) / start.scale });
+      onPointerMove: follow,
+      onPointerUp(event: PointerEvent<HTMLElement>) {
+        follow(event);
+        drop();
       },
-      onPointerUp: drop,
       onPointerCancel: drop,
     },
   };
 }
-export type Drag = ReturnType<typeof useDrag>;
 
 /** Counts through the parts of a toy while it plays: -1 before it starts, then 0, 1, 2 and so on. */
 export function useSteps(playing: boolean, count: number, ms: number, calm: boolean): number {
@@ -71,6 +84,18 @@ export function useSteps(playing: boolean, count: number, ms: number, calm: bool
   return step;
 }
 
+/** Long enough to look at what the toy showed, before the slip takes over. */
+export const LOOK_MS = 650;
+
+/** Every toy says how long it takes to settle, and it's put away once there's been time to look. With less motion it's all there from the start, and the session keeps the time. */
+export function useSettled({ playing, calm, finish }: ToyProps, ms: number) {
+  useEffect(() => {
+    if (!playing || calm) return undefined;
+    const timer = setTimeout(finish, ms + LOOK_MS);
+    return () => clearTimeout(timer);
+  }, [playing, calm, finish, ms]);
+}
+
 type FrameProps = {
   readonly name: string;
   /** What the player does, written on the toy. */
@@ -80,20 +105,22 @@ type FrameProps = {
   readonly box: string;
   readonly playing: boolean;
   readonly play: () => void;
-  readonly drag?: Drag;
+  readonly drag?: Pick<ReturnType<typeof useDrag>, 'held' | 'handlers'> & { readonly offset?: Point };
+  /** A press doesn't hurry it along, because it can be picked up again. */
+  readonly regrab?: boolean;
   readonly children: ReactNode;
   /** Anything with words in it that need to wrap. */
   readonly over?: ReactNode;
 };
-export function ToyFrame({ name, hint, describe, box, playing, play, drag, children, over }: FrameProps) {
+export function ToyFrame({ name, hint, describe, box, playing, play, drag, regrab, children, over }: FrameProps) {
   const ref = useRef<HTMLButtonElement>(null);
   useEffect(() => ref.current?.focus({ preventScroll: true }), []);
   return (
     <button
-      ref={ref} className={`toy toy-${name}`} data-playing={playing || undefined} data-held={drag?.held || undefined}
+      ref={ref} className={`toy toy-${name}`} data-playing={playing || undefined} data-held={drag?.held || undefined} data-regrab={regrab || undefined}
       onClick={play} {...drag?.handlers}
     >
-      <svg className="toy-art" viewBox={box} aria-hidden="true" style={cssVars({ '--dx': `${drag?.offset.x ?? 0}px`, '--dy': `${drag?.offset.y ?? 0}px` })}>{children}</svg>
+      <svg className="toy-art" viewBox={box} aria-hidden="true" style={cssVars({ '--dx': `${drag?.offset?.x ?? 0}px`, '--dy': `${drag?.offset?.y ?? 0}px` })}>{children}</svg>
       {over && <span className="toy-over" aria-hidden="true">{over}</span>}
       <span className="toy-hint">{hint}</span>
       <span className="out-loud">. {describe}.</span>

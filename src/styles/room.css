@@ -62,19 +62,24 @@
 .storeroom .leaf { background: #7fb5af; display: grid; place-items: start center; padding-top: 14%; font-size: calc(var(--text) * clamp(11px, 15 * var(--u), 22px)); font-weight: 700; }
 .storeroom[data-state='open'] .leaf { transform: rotateY(-78deg); }
 .storeroom[data-knocking] .leaf { animation: knock 5s linear infinite; }
+/* Somebody knocking. With less motion the marks are just there. */
+.knocks { position: absolute; left: calc(100% + 5 * var(--u)); top: 22%; width: max(16px, calc(24 * var(--u))); fill: none; stroke: var(--ink); stroke-width: 4.5; stroke-linecap: round; animation: knocks 5s linear infinite; }
 .storeroom .knob { background: #dff1ee; width: calc(10 * var(--u)); height: calc(10 * var(--u)); }
 .storeroom-hit { z-index: 5; min-width: 44px; min-height: 44px; }
 
 /* The worker */
 .worker { position: absolute; z-index: 3; left: 50%; bottom: calc(-46 * var(--u)); width: calc(320 * var(--u)); margin-left: calc(-160 * var(--u)); }
 .worker.nobody { z-index: 1; }
+/* A goose underneath makes a worker taller, so everything shrinks a little to fit under the ceiling. */
+.worker.on-goose { scale: .95; transform-origin: 50% 100%; }
 .worker.wheeled-out { animation: wheeled-out 5s 1s ease-in-out both; }
 .chip { position: absolute; z-index: 3; left: 50%; top: calc(20 * var(--u)); width: calc(330 * var(--u)); margin-left: calc(-165 * var(--u)); }
 .bubble {
   position: absolute; z-index: 4; left: calc(50% + 114 * var(--u)); top: calc(62 * var(--u)); width: max-content; max-width: calc(228 * var(--u)); padding: calc(14 * var(--u)) calc(18 * var(--u));
   background: #fff; border-radius: calc(22 * var(--u)) calc(22 * var(--u)) calc(22 * var(--u)) calc(4 * var(--u)); font-size: calc(var(--text) * clamp(15px, 21 * var(--u), 32px)); line-height: 1.3;
-  transform-origin: 0 100%; animation: pop-up .22s var(--overshoot);
+  transform-origin: 0 100%; animation: pop-up .22s var(--overshoot); transition: opacity .15s;
 }
+.bubble[data-leaving] { opacity: 0; }
 
 /* Geese */
 .flock { position: absolute; inset: 0; z-index: 2; pointer-events: none; --bird: calc(158 * var(--u)); }
@@ -85,6 +90,8 @@
 .bird[data-walking] .goose, .gosling[data-walking] .goose { animation: waddle .34s ease-in-out infinite alternate; }
 .goose { transform-origin: 50% 96%; }
 .goose[data-pose='peck'] .goose-neck { transform-origin: 90px 136px; animation: peck .7s ease-in-out infinite alternate; }
+/* It hangs straight down from the neck, wherever the neck goes. */
+.goose[data-pose='peck'] .lanyard { transform-origin: 69px 92px; animation: hang .7s ease-in-out infinite alternate; }
 .goose[data-pose='asleep'] { animation: breathe 1.4s ease-in-out infinite alternate; }
 .honk-text { position: absolute; z-index: 5; left: calc(var(--x) * 1cqw - 10 * var(--u)); bottom: calc(150 * var(--u)); padding: .1em .6em; background: #fff; border-radius: 99px; font: 900 calc(var(--text) * clamp(16px, 26 * var(--u), 38px)) / 1.4 var(--sign); white-space: nowrap; animation: pop-up .15s var(--overshoot); }
 .honk-text[data-right] { left: auto; right: calc((100 - var(--x)) * 1cqw - 10 * var(--u)); }
@@ -94,7 +101,7 @@
 .gosling { position: absolute; z-index: 4; left: 0; bottom: calc(-10 * var(--u)); width: calc(70 * var(--u)); transform: translateX(calc(var(--x) * 1cqw - 50%)); transition: transform 2.2s ease-in-out; }
 .gosling .goose { filter: sepia(1) saturate(2.2) hue-rotate(-8deg) brightness(1.25); }
 .gosling[data-flip='true'] .turn { transform: scaleX(-1); }
-.honk-back { position: absolute; z-index: 6; left: 50%; bottom: 8px; padding: 0 14px; min-height: 44px; background: #fff; border-radius: 9px; font-weight: 700; opacity: 0; pointer-events: none; }
+.honk-back { position: absolute; z-index: 6; left: 50%; bottom: 8px; translate: -50% 0; padding: 0 14px; min-height: 44px; background: #fff; border-radius: 9px; font-weight: 700; opacity: 0; pointer-events: none; }
 .honk-back:focus-visible { opacity: 1; }
 
 /* Arriving and leaving */
@@ -112,6 +119,8 @@
 @keyframes squeeze { 0% { transform: translateX(62%); } 40%, 60% { transform: translateX(-6%); } 72% { transform: translateX(6%); } 86%, 100% { transform: translateX(-4%); } }
 @keyframes waddle { from { transform: rotate(-3.5deg); } to { transform: rotate(3.5deg) translateY(-2%); } }
 @keyframes peck { from { transform: rotate(-70deg); } to { transform: rotate(-104deg); } }
+@keyframes hang { from { transform: rotate(70deg); } to { transform: rotate(104deg); } }
+@keyframes knocks { 0%, 88%, 100% { opacity: 0; } 90%, 98% { opacity: 1; } }
 @keyframes breathe { from { transform: scaleY(1); } to { transform: scaleY(1.025); } }
 @keyframes knock { 0%, 88%, 92%, 96%, 100% { transform: none; } 90%, 98% { transform: translateX(-2%) rotate(-1.5deg); } 94% { transform: translateX(2%) rotate(1.5deg); } }
 
@@ -125,8 +134,9 @@
   .on-clock { left: calc(56px + 176px * var(--text)); top: -2px; width: 54px; }
   /* By the door, under whatever the worker says. The storeroom is on the other side. */
   .rule-card { right: 140px; top: calc(118px * var(--text)); width: calc(126px * var(--text)); padding: 18px 10px 10px; font-size: calc(var(--text) * 13.5px); }
-  .worker { left: 54%; width: 240px; margin-left: -120px; bottom: -34px; }
-  .chip { width: 230px; margin-left: -115px; }
+  .worker { --wide: min(240px, 84cqh); left: 54%; width: var(--wide); margin-left: calc(var(--wide) / -2); bottom: -34px; }
+  /* Clear of the clock, however large the text is. */
+  .chip { left: max(56%, calc(250px + 176px * var(--text))); width: 200px; margin-left: -100px; }
   .bubble { left: calc(54% + 76px); top: 24px; max-width: 200px; padding: 12px 16px; font-size: calc(var(--text) * 17px); }
   .door, .door-hit { right: 14px; width: 118px; height: 214px; }
   .flock { --bird: 116px; }

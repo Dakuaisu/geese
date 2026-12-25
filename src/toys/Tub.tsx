@@ -1,10 +1,12 @@
 import { useEffect } from 'react';
 import { playSound } from '../sound/player';
 import { cssVars } from '../ui/Art';
-import { ToyFrame, useDrag, type ToyProps } from './toy';
+import { ToyFrame, useDrag, useSettled, type ToyProps } from './toy';
 
 type Fate = 'floats' | 'sinks' | 'upside-down' | 'melts';
 const DUCKS = 20;
+const REACH = { x: [-34, 200], y: [0, 205] } as const;
+const SETTLES_MS = 1170;
 
 function fateOf(id: string, lie: boolean, i: number, floating: number): Fate {
   if (id === 'floats') return i < floating ? 'floats' : 'sinks';
@@ -31,23 +33,25 @@ function Ducks({ id, lie, text }: { readonly id: string; readonly lie: boolean; 
     const fate = fateOf(id, lie, i, floating);
     const { x, y, turn: rotate } = resting(fate, i);
     return (
-      <g key={i} className="bath-duck" data-fate={fate} style={cssVars({ '--x': `${x}px`, '--y': `${y}px`, '--r': `${rotate}deg`, '--wait': `${turn * 38}ms` })}>
+      <g key={i} className="bath-duck" data-fate={fate} style={cssVars({ '--x': `${x}px`, '--y': `${y}px`, '--r': `${rotate}deg`, '--wait': `${turn * (id === 'melt' ? 16 : 22)}ms` })}>
         <g className="bob" transform="translate(-19 -17) scale(.31)"><use href="#duck" /></g>
       </g>
     );
   });
 }
 
-export function Tub({ claim, text, playing, play, calm }: ToyProps) {
-  const drag = useDrag(play);
+export function Tub(props: ToyProps) {
+  const { claim, text, playing, play } = props;
+  const drag = useDrag(play, REACH);
+  useSettled(props, SETTLES_MS);
   const { id, lie } = claim;
   const wholeBox = id === 'box';
   useEffect(() => {
     if (!playing) return undefined;
     playSound('splash');
-    const timers = [250, 500, 800].map((ms, i) => setTimeout(() => playSound(i === 1 ? 'duck' : 'splash'), calm ? 0 : ms));
+    const timers = [250, 500, 800].map((ms, i) => setTimeout(() => playSound(i === 1 ? 'duck' : 'splash'), ms));
     return () => { for (const timer of timers) clearTimeout(timer); };
-  }, [playing, calm]);
+  }, [playing]);
 
   return (
     <ToyFrame name="tub" hint={wholeBox ? 'Drop it in the bath' : 'Tip them in the bath'} describe="A bathtub full of water, with a crate of ducks above it" box="0 0 340 300" {...{ playing, play, drag }}>

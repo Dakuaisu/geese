@@ -1,7 +1,8 @@
-import type { CSSProperties } from 'react';
+import { useEffect, useRef } from 'react';
 import { tools, type Kind, type ToolId } from '../engine/content';
 import { fits, fullPrice, isBlocked, minutesLeft, movePrice, onDesk, price, toolsToday, type State } from '../engine';
 import type { Stage } from '../play/stage';
+import { isCalm } from '../ui/layout';
 import { Hand } from './Hand';
 import { ToolArt } from './toolArt';
 
@@ -28,6 +29,8 @@ type Props = {
   readonly stage: Stage;
   readonly guests: Readonly<Partial<Record<ToolId, Kind>>>;
   readonly showHand: boolean;
+  /** The day hasn't started. A goose can be moved, and that's all. */
+  readonly resting: boolean;
   /** On a phone, the tools that can check the picked claim move to the front. */
   readonly frontFirst: boolean;
   readonly onPick: (tool: ToolId) => void;
@@ -36,23 +39,29 @@ type Props = {
 
 const sitterOn = (shown: State, tool: ToolId) => shown.geese.find((goose) => goose.id === shown.sitting[tool])?.kind;
 
-export function Shelf({ stage, guests, showHand, frontFirst, onPick, onPoint }: Props) {
-  const { shown } = stage;
+export function Shelf({ stage, guests, showHand, resting, frontFirst, onPick, onPoint }: Props) {
+  const { shown, claim } = stage;
+  const shelf = useRef<HTMLDivElement>(null);
+  // The tools that fit have just moved to the front, so go there.
+  useEffect(() => {
+    if (frontFirst && claim !== null) shelf.current?.scrollTo({ left: 0, behavior: isCalm() ? 'auto' : 'smooth' });
+  }, [frontFirst, claim]);
   const all = toolsToday(shown).map((tool) => ({ tool, look: lookOf(stage, tool) }));
   const job = onDesk(shown);
   const first = (tool: ToolId) => job !== null && stage.claim !== null && fits(job, stage.claim, tool);
   const ordered = frontFirst ? [...all].sort((a, b) => Number(first(b.tool)) - Number(first(a.tool))) : all;
   return (
-    <div className="shelf" role="group" aria-label="Tools" style={{ '--rows': Math.ceil(all.length / 2) } as CSSProperties}>
+    <div className="shelf" ref={shelf} role="group" aria-label="Tools" data-rows={Math.ceil(all.length / 2)}>
       {ordered.map(({ tool, look }) => {
         const { name } = tools[tool];
         const blocked = isBlocked(shown, tool);
+        const useless = look === 'no-time' || (resting && !blocked);
         const minutes = `${price(shown, tool)}${blocked && movePrice(shown) > 0 ? ` + ${movePrice(shown)}` : ''} min`;
         return (
           <button
-            key={tool} className="tool" data-tool={tool} data-look={look} data-goose={blocked || undefined} aria-disabled={look === 'no-time' || undefined}
+            key={tool} className="tool" data-tool={tool} data-look={look} data-goose={blocked || undefined} aria-disabled={useless || undefined}
             aria-pressed={look === 'picked'} aria-keyshortcuts={toolKeys[tool]}
-            onClick={() => { if (look !== 'no-time') onPick(tool); }}
+            onClick={() => { if (!useless) onPick(tool); }}
             onPointerEnter={() => onPoint(tool)} onPointerLeave={() => onPoint(null)} onFocus={() => onPoint(tool)} onBlur={() => onPoint(null)}
           >
             {showHand && tool === 'tub' && <Hand />}

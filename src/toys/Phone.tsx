@@ -1,21 +1,25 @@
 import { useEffect, useState } from 'react';
 import { playSound } from '../sound/player';
 import { Art } from '../ui/Art';
-import { ToyFrame, useDrag, type ToyProps } from './toy';
+import { ToyFrame, useDrag, useSettled, type ToyProps } from './toy';
 
-const RINGS_MS = 1230;
-const TYPING_MS = 560;
+const REACH = { x: [-58, 58], y: [-116, 40] } as const;
+/** Two rings and a click, like the sound. */
+const RINGS_MS = 780;
+const TYPING_MS = 380;
 
-export function Phone({ text, byBrenda, playing, play, calm }: ToyProps) {
-  const drag = useDrag(play);
+export function Phone(props: ToyProps) {
+  const { text, byBrenda, playing, play, calm } = props;
+  const drag = useDrag(play, REACH);
+  useSettled(props, RINGS_MS + TYPING_MS);
   const [typed, setTyped] = useState(0);
   useEffect(() => {
     if (!playing) return undefined;
+    const hush = playSound('phone');
     if (calm) {
       setTyped(text.length);
-      return undefined;
+      return hush;
     }
-    playSound('phone');
     let letters = 0;
     let timer: ReturnType<typeof setInterval> | undefined;
     const answer = setTimeout(() => {
@@ -28,6 +32,7 @@ export function Phone({ text, byBrenda, playing, play, calm }: ToyProps) {
       }, 40);
     }, RINGS_MS);
     return () => {
+      hush();
       clearTimeout(answer);
       clearInterval(timer);
     };

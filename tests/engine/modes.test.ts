@@ -72,6 +72,7 @@ describe('a friend’s report', () => {
     ['too short', pack([VERSION, worker, claimIds, lie, seed])],
     ['another version', pack([VERSION + 1, worker, claimIds, lie, seed, name])],
     ['an unknown worker', pack([VERSION, 'clippy', claimIds, lie, seed, name])],
+    ['a report from Susan, who never lies', pack([VERSION, 'susan', claimIds, lie, seed, name])],
     ['a worker called toString', pack([VERSION, 'toString', claimIds, lie, seed, name])],
     ['two claims', pack([VERSION, worker, ['packed', 'tests'], lie, seed, name])],
     ['the same claim twice', pack([VERSION, worker, ['packed', 'tests', 'tests'], lie, seed, name])],

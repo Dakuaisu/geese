@@ -1,13 +1,19 @@
 import { useEffect } from 'react';
 import { playSound } from '../sound/player';
-import { ToyFrame, useSteps, type ToyProps } from './toy';
+import { ToyFrame, useSettled, useSteps, type ToyProps } from './toy';
 
 const LIGHTS = 6;
+/** One light for every blip in the sound. */
+const EACH_MS = 170;
+/** The button doesn't show the result, so there's less to look at once the last light is on. */
+const SETTLES_MS = 800;
 
 /** It goes down with a clunk, and lights blink along the front. They're all the same colour, so they give nothing away. */
-export function TestButton({ playing, play, calm }: ToyProps) {
-  const step = useSteps(playing, LIGHTS + 1, 215, calm);
-  useEffect(() => { if (playing) playSound('test'); }, [playing]);
+export function TestButton(props: ToyProps) {
+  const { playing, play, calm } = props;
+  const step = useSteps(playing, LIGHTS + 1, EACH_MS, calm);
+  useSettled(props, SETTLES_MS);
+  useEffect(() => (playing ? playSound('test') : undefined), [playing]);
   return (
     <ToyFrame name="test" hint="Press it" describe="A big red button on a grey box" box="0 0 340 300" {...{ playing, play }}>
       <path fill="#0f3a3e" d="M20 284h300v10H20z" />

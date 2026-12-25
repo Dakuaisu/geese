@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
-import { button, claim, startDayOne, startWork, watch } from './helpers';
+import { button, claim, remember, save, startDayOne, startWork, watch } from './helpers';
+import { claimAbout } from './stories';
 
 type Heard = { started: number; asked: number };
 const heard = (page: Page) => page.evaluate(() => (globalThis as unknown as { heard: Heard }).heard);
@@ -91,4 +92,64 @@ test('sounds asked for while it’s asleep don’t pile up and come out all at o
   expect(started).toBeGreaterThan(0);
   for (let i = 0; i < 5; i++) await honk.click();
   expect((await heard(page)).started).toBe(started);
+});
+
+test.describe('toys', () => {
+  test.skip(({ viewport }) => viewport?.width !== 1440, 'Only needs to run once');
+  type Note = { readonly hertz: number; readonly at: number };
+  const notes = (page: Page) => page.evaluate(() => (globalThis as unknown as { notes: Note[] }).notes);
+  /** Pretends there's a speaker, so every sound is asked for, and writes down when each one was. */
+  const listen = (page: Page) => page.addInitScript(() => {
+    const all: { hertz: number; at: number }[] = [];
+    Object.assign(globalThis, { notes: all, hushed: 0 });
+    Object.defineProperty(AudioContext.prototype, 'state', { get: () => 'running' });
+    for (const { prototype } of [OscillatorNode, AudioBufferSourceNode]) {
+      const start = prototype.start;
+      prototype.start = function (this: AudioScheduledSourceNode, when: number, ...rest: []) {
+        all.push({ hertz: this instanceof OscillatorNode ? this.frequency.value : 0, at: performance.now() + (when - this.context.currentTime) * 1000 });
+        start.call(this, when, ...rest);
+      };
+    }
+  });
+  const takeOut = async (page: Page, tool: string, id: string, lessMotion: boolean) => {
+    const { story, number } = claimAbout(id);
+    await listen(page);
+    await remember(page, save({ atWork: true, games: { story }, settings: { lessMotion } }));
+    await page.goto('./');
+    await claim(page, number).click();
+    await page.locator(`.tool[data-tool=${tool}]`).click();
+    await page.waitForTimeout(300);
+    await page.evaluate(() => { (globalThis as unknown as { notes: Note[] }).notes.length = 0; });
+    await page.locator('.toy').press('Enter');
+  };
+
+  test('with less motion, a bath is one splash after another and not all at once', async ({ page }) => {
+    await takeOut(page, 'tub', 'floats', true);
+    await page.waitForTimeout(700);
+    const [first, ...rest] = await notes(page);
+    expect(rest.length).toBeGreaterThan(0);
+    expect(rest.filter((note) => note.at - (first?.at ?? 0) < 100)).toEqual([]);
+  });
+
+  test('with less motion, the phone still rings', async ({ page }) => {
+    await takeOut(page, 'phone', 'called', true);
+    await page.waitForTimeout(100);
+    expect((await notes(page)).length).toBeGreaterThan(0);
+  });
+});
+
+test('Chip only talks once his bubble is there', async ({ page }) => {
+  await page.addInitScript(() => {
+    const start = OscillatorNode.prototype.start;
+    Object.assign(globalThis, { early: 0 });
+    OscillatorNode.prototype.start = function (this: OscillatorNode, ...when: []) {
+      const bubble = document.querySelector('.speech');
+      if (bubble && Number(getComputedStyle(bubble).opacity) === 0) (globalThis as unknown as { early: number }).early++;
+      start.apply(this, when);
+    };
+  });
+  await page.goto('./');
+  await button(page, 'Skip').click();
+  await page.waitForTimeout(900);
+  expect(await page.evaluate(() => (globalThis as unknown as { early: number }).early)).toBe(0);
 });

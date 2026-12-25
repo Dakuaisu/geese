@@ -1,12 +1,14 @@
 // A friend's report, packed into a link. Links come from anywhere, so everything is checked on the way in.
-import { VERSION, claims, dealFriend, workers, type FriendDeal, type WorkerId } from './content';
+import { VERSION, claims, dealFriend, workerIds, workers, type FriendDeal, type WorkerId } from './content';
 
 export const NAME_LENGTH = 16;
 const CODE_LENGTH = 600;
 
 export type FriendReport = FriendDeal & { readonly name: string };
 
-const isWorker = (value: unknown): value is WorkerId => typeof value === 'string' && Object.hasOwn(workers, value);
+/** Susan never lies, so nobody can write a report as her. */
+export const liars: readonly WorkerId[] = workerIds.filter((id) => workers[id].lies > 0);
+const isLiar = (value: unknown): value is WorkerId => liars.some((id) => id === value);
 const isClaimId = (value: unknown): value is string => claims.some((claim) => claim.id === value);
 const isSeed = (value: unknown): value is string | number =>
   (typeof value === 'string' && value.length > 0 && value.length <= 64) || Number.isFinite(value);
@@ -49,7 +51,7 @@ export function readLink(code: string): FriendReport | null {
   const parts = decode(code);
   if (!Array.isArray(parts) || parts.length !== 6) return null;
   const [version, worker, claimIds, lie, seed, name]: readonly unknown[] = parts;
-  if (version !== VERSION || !isWorker(worker) || !isSeed(seed)) return null;
+  if (version !== VERSION || !isLiar(worker) || !isSeed(seed)) return null;
   if (!Array.isArray(claimIds) || claimIds.length !== 3 || new Set(claimIds).size !== 3 || !claimIds.every(isClaimId)) return null;
   if (!isClaimId(lie) || !claimIds.includes(lie)) return null;
   if (typeof name !== 'string' || nameLength(name) > NAME_LENGTH) return null;

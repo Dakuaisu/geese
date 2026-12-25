@@ -108,6 +108,11 @@ export const lastReport: {
   readonly susanHelps: string;
   claims(record: PlayerRecord): readonly LastClaim[];
 } = words.lastReport as typeof words.lastReport & { claims(record: PlayerRecord): readonly LastClaim[] };
-export const endings: Readonly<Record<'keep' | 'replaced' | 'left' | 'takeover', { readonly title: string; readonly text: readonly string[] }>> =
-  words.endings;
+type EndingWords = { readonly title: string | ((clock: number) => string); readonly text: readonly string[] };
+export const endings: Readonly<Record<'keep' | 'replaced' | 'left' | 'takeover', EndingWords>> = words.endings;
+/** What the yellow sign says. Going home says what time it was. */
+export function endingTitle(ending: keyof typeof endings, clock: number): string {
+  const { title } = endings[ending];
+  return typeof title === 'string' ? title : title(clock);
+}
 export const guide = words.guide as readonly GuidePage[];

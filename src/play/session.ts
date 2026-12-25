@@ -15,9 +15,10 @@ type Options = {
   readonly tempo: () => Tempo & { readonly quickTools: boolean };
 };
 
-/** The slip prints within two seconds of the player's action. */
-const TOY_MS = 1900;
+/** The slip prints within two seconds of the player's action, so no toy gets longer than this. Most are done sooner, and say so. */
+const TOY_MS = 1850;
 const CALM_TOY_MS = 900;
+const CLOSE_MS = 130;
 
 export function createSession(first: State, { keep, keepPick, picked, tempo }: Options) {
   let state = first;
@@ -46,7 +47,7 @@ export function createSession(first: State, { keep, keepPick, picked, tempo }: O
       status = 'idle';
       return;
     }
-    if (beat.sound) playSound(beat.sound);
+    if (beat.sound) playSound(beat.sound, beat.share);
     show(after(stage, beat));
     if (beat.ms === 'read') {
       status = 'reading';
@@ -134,16 +135,26 @@ export function createSession(first: State, { keep, keepPick, picked, tempo }: O
       if (stage.claim !== null && fits(job, stage.claim, tool)) takeOut(stage.claim, tool);
       else pick({ claim: null, tool: stage.tool === tool ? null : tool });
     },
-    putBack: () => set({ toy: null, tool: null }),
+    putBack() {
+      const { toy } = stage;
+      if (!toy || toy.playing || toy.closing) return;
+      queue = [{ ms: CLOSE_MS, change: { toy: { ...toy, closing: true } } }, { ms: 0, change: { toy: null, tool: null } }];
+      step();
+    },
     /** The player has done something with the toy, so the clock moves. */
     playToy() {
       const { toy } = stage;
       if (!toy || toy.playing) return;
-      perform({ type: 'check', claim: toy.claim, tool: toy.tool }, [{ ms: tempo().calm ? CALM_TOY_MS : TOY_MS, change: { toy: { ...toy, playing: true } } }]);
+      const { calm, quickTools } = tempo();
+      const played = { ...toy, playing: true };
+      perform({ type: 'check', claim: toy.claim, tool: toy.tool }, quickTools ? [] : [
+        { ms: calm ? CALM_TOY_MS : TOY_MS, change: ({ shown }) => ({ toy: played, shown: { ...shown, clock: state.clock } }) },
+        { ms: CLOSE_MS, change: { toy: { ...played, closing: true } } },
+      ]);
     },
-    /** The toy has shown everything it had to, so the slip can print now. */
+    /** The toy has shown everything it had to, so it can be put away now. */
     finishToy() {
-      if (status !== 'playing' || !stage.toy?.playing) return;
+      if (status !== 'playing' || !stage.toy?.playing || stage.toy.closing) return;
       clearTimeout(timer);
       step();
     },

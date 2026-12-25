@@ -50,7 +50,7 @@ Two addresses aren't linked from the game:
 | `src/engine/` | The rules. Two functions, `start` and `act`, with no screen, clock or randomness of their own |
 | `src/play/` | Plays back what the engine says happened, and saves it |
 | `src/toys/` | The eight tools |
-| `src/room/`, `src/desk/`, `src/screens/` | What you see |
+| `src/room/`, `src/desk/`, `src/screens/` | What you see. `src/room/roam.ts` decides what the geese get up to |
 | `src/sound/` | Sounds, made from numbers |
 
 The engine works out the whole result of an action at once, and the screen catches up. That's why tapping can skip any animation without breaking anything.
@@ -82,6 +82,9 @@ The design left some things open. This is what was picked.
 - With less motion on, geese stay where they are.
 - Tapping a tool that can't check the picked claim picks the tool instead, so no tap does nothing.
 - While sound is off, the office shows an Unmute button, so silence explains itself.
+- Each toy closes once there's been time to look at what it showed, and none takes more than two seconds. The phone rings faster than in the design, so there's time to read the reply.
+- After eight days of toys, they offer to skip themselves from then on. Settings brings them back.
+- When sounds land on top of each other, the peaks are rounded off, so nothing crackles at full volume.
 - There are three sounds beyond the ones in the design: paper, the security camera, and a voice on the phone.
 - Result pages send people on with a script and not a redirect, so that link previews stay long enough to see the picture.
 

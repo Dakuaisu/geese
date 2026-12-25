@@ -1,13 +1,10 @@
 import { useMemo, useState } from 'react';
-import { claims, dealFriend, kinds, workerIds, workers, type Kind, type WorkerId } from '../engine/content';
-import { NAME_LENGTH, sayAlone, seedFor, writeLink } from '../engine';
+import { claims, dealFriend, kinds, toolIds, tools, workers, type Claim, type Kind, type WorkerId } from '../engine/content';
+import { NAME_LENGTH, liars, sayAlone, seedFor, writeLink } from '../engine';
 import { HOME } from '../play/shift';
 import { Worker } from '../room/Worker';
 import { ShareButton } from '../ui/ShareButton';
 import { QuietOffice, QuietSign } from './QuietOffice';
-
-/** Susan never lies, so she can't be the one who wrote it. */
-const liars = workerIds.filter((id) => workers[id].lies > 0);
 
 const saysThat: Readonly<Record<Kind, string>> = {
   count: 'It’s finished.', quality: 'It works.', people: 'Everyone’s happy.', boast: 'It’s huge.', money: 'It adds up.', source: 'It’s a fact.', place: 'I was there.', code: 'All green.',
@@ -15,6 +12,9 @@ const saysThat: Readonly<Record<Kind, string>> = {
 
 const newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0]?.toString(36) ?? '1';
 const linkTo = (code: string) => (import.meta.env.DEV ? `${location.origin}${import.meta.env.BASE_URL}#/from/${code}` : `${HOME}#/from/${code}`);
+
+/** What a friend could check it with, and what that costs them. */
+const waysToCheck = (claim: Claim) => toolIds.filter((tool) => claim.checks[tool]).map((tool) => `${tools[tool].name}, ${tools[tool].minutes} min`).join(' or ');
 
 type Step = 'worker' | 'claims' | 'lie' | 'send';
 const steps: readonly Step[] = ['worker', 'claims', 'lie', 'send'];
@@ -57,6 +57,12 @@ export function Write() {
         {step === 'claims' && (
           <>
             <h1 id="writer-title">Make three claims</h1>
+            <ol className="picked" aria-label="Your three claims">
+              {[0, 1, 2].map((place) => {
+                const id = claimIds[place];
+                return <li key={place}>{id ? <button aria-label={`Take out: ${saidBy(id)}`} onClick={() => toggle(id)}><span>{saidBy(id)}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m2 2 8 8M10 2l-8 8" /></svg></button> : <i aria-hidden="true">{place + 1}</i>}</li>;
+              })}
+            </ol>
             <div className="kinds" role="group" aria-label="Kinds of claim">
               {kinds.map((one) => <button key={one} aria-pressed={kind === one} onClick={() => setKind(one)}>{saysThat[one]}</button>)}
             </div>
@@ -71,8 +77,9 @@ export function Write() {
         {step === 'lie' && report && (
           <>
             <h1 id="writer-title">Tap the one that’s a lie</h1>
+            <p className="small-print">The small print is what could catch it.</p>
             <ul className="choices">
-              {report.claims.map(({ id, say }) => <li key={id}><button aria-pressed={lie === id} onClick={() => setLie(id)}>{say}{lie === id && <b> A lie.</b>}</button></li>)}
+              {report.claims.map((claim) => <li key={claim.id}><button aria-pressed={lie === claim.id} onClick={() => setLie(claim.id)}>{claim.say}{lie === claim.id && <b> A lie.</b>}</button><small>{waysToCheck(claim)}</small></li>)}
             </ul>
           </>
         )}

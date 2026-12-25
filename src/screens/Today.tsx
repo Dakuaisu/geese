@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { daily } from '../engine/content';
 import type { State } from '../engine';
 import { openShift } from '../play/games';
@@ -13,6 +13,7 @@ import { MissedList } from './Evening';
 import { GooseArt } from '../room/GooseArt';
 import { Play, type SignText } from './Play';
 import { QuietOffice, QuietSign, StartCard } from './QuietOffice';
+import { useShift } from './useShift';
 
 const words = ['no', 'one', 'two', 'three', 'four', 'five', 'six'] as const;
 const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
@@ -31,14 +32,8 @@ const unfinished = (today: number): Session | null => {
 
 export function Today() {
   const { earned, games } = useSave();
-  // The date is read when the screen opens and when the player comes back to it, never in the middle of a shift.
-  const [today, setToday] = useState(() => shiftOn(new Date()));
+  const [today, setToday] = useShift();
   const [session, setSession] = useState(() => unfinished(today));
-  useEffect(() => {
-    const back = () => { if (!document.hidden) setToday(shiftOn(new Date())); };
-    document.addEventListener('visibilitychange', back);
-    return () => document.removeEventListener('visibilitychange', back);
-  }, []);
   const start = () => {
     const now = shiftOn(new Date());
     setToday(now);

@@ -33,15 +33,15 @@ export function GooseShapes({ kind, pose = 'side', legs = true, lanyard = false,
         {paper && (
           <g transform="rotate(-7 20 60)"><rect x="-26" y="46" width="62" height="78" fill="#fff" /><path stroke="#9fb4b3" strokeWidth="4" d="M-16 62h42M-16 74h42M-16 86h28" /></g>
         )}
+        {lanyard && <use className="lanyard" href="#lanyard" />}
       </g>
-      {lanyard && <use href="#lanyard" />}
     </>
   );
 }
 
-export function GooseArt({ className, ...goose }: Props & { readonly className?: string }) {
+export function GooseArt({ className, onTap, ...goose }: Props & { readonly className?: string; readonly onTap?: () => void }) {
   return (
-    <svg className={`art goose ${className ?? ''}`} data-pose={goose.pose ?? 'side'} viewBox="0 0 230 250" aria-hidden="true">
+    <svg className={`art goose ${className ?? ''}`} data-pose={goose.pose ?? 'side'} viewBox="0 0 230 250" aria-hidden="true" onPointerDown={onTap}>
       <GooseShapes {...goose} />
     </svg>
   );

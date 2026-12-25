@@ -2,11 +2,12 @@ import { DeskItems } from '../desk/Tray';
 import { daysSinceGoose } from '../engine';
 import { daily, guide } from '../engine/content';
 import { openStory } from '../play/games';
-import { geeseIn, gotIn, shiftOn, unfinishedShift } from '../play/shift';
+import { geeseIn, gotIn, unfinishedShift } from '../play/shift';
 import { go } from '../route';
 import { change, useSave } from '../save';
 import { count, dayName, geese } from './dayNames';
 import { QuietOffice, QuietSign } from './QuietOffice';
+import { useShift } from './useShift';
 
 export const OVERTIME_AFTER = 5;
 
@@ -14,7 +15,7 @@ export function FrontDesk() {
   const save = useSave();
   const { games: { story, overtime }, earned } = save;
   const list = story?.geese ?? [];
-  const shift = shiftOn(new Date());
+  const [shift] = useShift();
   const played = earned.shifts[shift];
   const waiting = unfinishedShift(save, shift);
   const shiftNote = () => {

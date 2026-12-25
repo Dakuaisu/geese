@@ -7,7 +7,7 @@ import type { SoundId } from '../sound/recipes';
 export type Pick = { readonly claim: Slot | null; readonly tool: ToolId | null };
 export const nothingPicked: Pick = { claim: null, tool: null };
 
-export type Toy = { readonly claim: Slot; readonly tool: ToolId; readonly playing: boolean };
+export type Toy = { readonly claim: Slot; readonly tool: ToolId; readonly playing: boolean; /** On its way back to the shelf. */ readonly closing?: true };
 
 export type Stage = {
   /** The state the player can see. */
@@ -44,6 +44,10 @@ export type Beat = {
   readonly ms: number | 'read';
   readonly change?: Partial<Stage> | ((stage: Stage) => Partial<Stage>);
   readonly sound?: SoundId;
+  /** How loud it is, compared to usual. */
+  readonly share?: number;
+  /** It's there to be read, so less motion doesn't make it any shorter. */
+  readonly unhurried?: true;
 };
 
 export const slipKey = (report: number, claim: Slot, tool: ToolId) => `${report}:${claim}:${tool}`;

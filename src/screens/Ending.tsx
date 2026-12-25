@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { endings, kinds, type Kind } from '../engine/content';
+import { endingTitle, endings, kinds, type Kind } from '../engine/content';
 import type { Ending as EndingId, Goose, State } from '../engine';
 import { GooseArt } from '../room/GooseArt';
 import { Chip, Worker } from '../room/Worker';
@@ -87,7 +87,8 @@ type Props = { readonly ending: EndingId; readonly state: State; readonly note?:
 
 /** One full-screen picture, with the title on the yellow sign. */
 export function Ending({ ending, state, note, children }: Props) {
-  const { title, text } = endings[ending];
+  const { text } = endings[ending];
+  const title = endingTitle(ending, state.clock);
   const [, above, number] = /^(.+): (\d+)$/.exec(title) ?? [];
   return (
     <main className="ending" data-ending={ending}>
