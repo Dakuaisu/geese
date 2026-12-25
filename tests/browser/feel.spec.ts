@@ -208,6 +208,12 @@ test.describe('toys', () => {
     await page.goto('./');
     await claim(page, number).click();
     await page.locator('.tool[data-tool=scale]').click();
+    await page.locator('.toy-panel').evaluate((panel) => Promise.all(panel.getAnimations().map((animation) => animation.finished)));
+    const back = await button(page, 'Put it back').boundingBox();
+    const skip = await button(page, 'Always skip to the slip').boundingBox();
+    if (!back || !skip) throw new Error('Missing toy footer buttons');
+    expect(Math.abs(skip.y - back.y)).toBeLessThan(4);
+    expect(skip.x - (back.x + back.width)).toBeGreaterThanOrEqual(10);
     await button(page, 'Always skip to the slip').click();
     await expect(page.locator('.slip')).toHaveText(/50 g/);
     await expect(page.locator('.toy')).toHaveCount(0);

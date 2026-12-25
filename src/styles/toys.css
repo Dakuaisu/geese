@@ -13,10 +13,10 @@
 .toy-hint { padding: .4em 1em; min-height: 44px; display: inline-grid; place-items: center; background: var(--duck); color: var(--ink); border-radius: 9px; font-weight: 700; line-height: 1.2; }
 .toy[data-playing] .toy-hint { visibility: hidden; }
 .toy-over { position: absolute; inset: 0; display: grid; align-content: start; justify-items: center; pointer-events: none; }
-.ways-out { display: flex; flex-wrap: wrap; justify-content: center; }
+.ways-out { display: flex; flex-wrap: wrap; justify-content: center; column-gap: .8em; }
 /* They keep their space, so the picture doesn't jump under the finger when it starts. */
 .toy[data-playing] ~ .ways-out { visibility: hidden; }
-.put-back { min-height: 44px; padding: 0 .55em; font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
+.put-back { min-height: 44px; padding: 0 .25em; font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
 .toy-panel[data-closing] { animation: close-toy .13s ease-in forwards; pointer-events: none; }
 @keyframes close-toy { to { transform: scale(.95); opacity: 0; } }
 @keyframes open-toy { from { transform: scale(.86); opacity: 0; } to { transform: none; opacity: 1; } }
