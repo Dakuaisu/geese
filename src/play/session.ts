@@ -153,7 +153,7 @@ export function createSession(first: State, { keep, keepPick, picked, tempo }: O
       const played = { ...toy, playing: true };
       perform({ type: 'check', claim: toy.claim, tool: toy.tool }, quickTools ? [] : [
         { ms: calm ? CALM_TOY_MS : TOY_MS, change: ({ shown }) => ({ toy: played, shown: { ...shown, clock: state.clock } }) },
-        ...(calm ? [] : [{ ms: CLOSE_MS, change: { toy: { ...played, closing: true } } }]),
+        ...(calm ? [] : [{ ms: CLOSE_MS, change: { toy: { ...played, closing: true as const } } }]),
       ]);
     },
     /** The toy has shown everything it had to, so it can be put away now. */
