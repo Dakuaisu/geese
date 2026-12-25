@@ -138,18 +138,22 @@ export function createSession(first: State, { keep, keepPick, picked, tempo }: O
     putBack() {
       const { toy } = stage;
       if (!toy || toy.playing || toy.closing) return;
+      if (tempo().calm) {
+        set({ toy: null, tool: null });
+        return;
+      }
       queue = [{ ms: CLOSE_MS, change: { toy: { ...toy, closing: true } } }, { ms: 0, change: { toy: null, tool: null } }];
       step();
     },
     /** The player has done something with the toy, so the clock moves. */
     playToy() {
       const { toy } = stage;
-      if (!toy || toy.playing) return;
+      if (!toy || toy.playing || toy.closing) return;
       const { calm, quickTools } = tempo();
       const played = { ...toy, playing: true };
       perform({ type: 'check', claim: toy.claim, tool: toy.tool }, quickTools ? [] : [
         { ms: calm ? CALM_TOY_MS : TOY_MS, change: ({ shown }) => ({ toy: played, shown: { ...shown, clock: state.clock } }) },
-        { ms: CLOSE_MS, change: { toy: { ...played, closing: true } } },
+        ...(calm ? [] : [{ ms: CLOSE_MS, change: { toy: { ...played, closing: true } } }]),
       ]);
     },
     /** The toy has shown everything it had to, so it can be put away now. */

@@ -225,6 +225,21 @@ test.describe('toys', () => {
     await expect(page.locator('.toy')).not.toHaveAttribute('data-playing');
     await page.mouse.up();
   });
+  test('with less motion, toys close straight away', async ({ page }) => {
+    const { story, number } = claimAbout('weight');
+    await page.clock.install({ time: new Date('2027-01-05T10:00:00') });
+    await remember(page, atWork(story, { lessMotion: true }));
+    await page.goto('./');
+    await claim(page, number).click();
+    await page.locator('.tool[data-tool=scale]').click();
+    await stopTheClock(page);
+    await button(page, 'Put it back').click();
+    await expect(page.locator('.toy-panel')).toHaveCount(0);
+    await page.locator('.tool[data-tool=scale]').click();
+    await page.locator('.toy').press('Enter');
+    await page.clock.runFor(900);
+    await expect(page.locator('.slip')).toBeVisible();
+  });
 });
 
 test.describe('the magnifier', () => {
