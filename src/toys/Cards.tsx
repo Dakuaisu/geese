@@ -13,11 +13,13 @@ const nothingThere = /^Nothing under|is empty\.$/;
 export function Cards(props: ToyProps) {
   const { text, playing, play, calm } = props;
   const drag = useDrag(play);
-  const step = useSteps(playing, FLICKS + 1, EACH_MS, calm);
-  useSettled(props, FLICKS * EACH_MS + STANDS_UP_MS);
   // Dragging goes through all but the last one, and playing carries on from there.
-  const down = Math.max(step, Math.min(FLICKS - 1, Math.floor(Math.hypot(drag.offset.x, drag.offset.y) / PER_CARD)) - 1);
-  const there = step >= FLICKS;
+  const dragged = Math.min(FLICKS - 1, Math.floor(Math.hypot(drag.offset.x, drag.offset.y) / PER_CARD));
+  const left = FLICKS - dragged;
+  const step = useSteps(playing, left + 1, EACH_MS, calm);
+  useSettled(props, left * EACH_MS + STANDS_UP_MS);
+  const down = step < 0 ? dragged - 1 : dragged + step;
+  const there = down >= FLICKS;
   const gap = nothingThere.test(text);
   useEffect(() => { if (down >= 0 && down < FLICKS) playSound('flick'); }, [down]);
 

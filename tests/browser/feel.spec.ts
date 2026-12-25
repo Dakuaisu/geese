@@ -239,6 +239,21 @@ test.describe('toys', () => {
     await expect(page.locator('.toy')).not.toHaveAttribute('data-playing');
     await page.mouse.up();
   });
+  test('the drawer carries on straight away from the cards already flicked', async ({ page }) => {
+    await page.clock.install({ time: new Date('2027-01-05T10:00:00') });
+    await takeOut(page, 'cards', 'best');
+    const box = await page.locator('.toy-art').boundingBox();
+    if (!box) throw new Error('Nothing to drag');
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.85);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.1, { steps: 6 });
+    await drawn(page);
+    expect(await page.locator('.index-card[data-down]').count()).toBe(5);
+    await stopTheClock(page);
+    await page.mouse.up();
+    await page.clock.runFor(200);
+    await expect(page.locator('.found-card')).toBeVisible();
+  });
   test('with less motion, toys close straight away', async ({ page }) => {
     const { story, number } = claimAbout('weight');
     await page.clock.install({ time: new Date('2027-01-05T10:00:00') });
