@@ -188,6 +188,20 @@ test.describe('toys', () => {
     expect(Math.abs(angle - 90)).toBeLessThan(8);
     await page.mouse.up();
   });
+  test('the camera’s dial doesn’t wrap round on the left side', async ({ page }) => {
+    await takeOut(page, 'camera', 'yard');
+    const dial = await page.locator('.dial').boundingBox();
+    if (!dial) throw new Error('No dial');
+    const [x, y] = [dial.x + dial.width / 2, dial.y + dial.height / 2];
+    await page.mouse.move(x - 60, y + 10);
+    await page.mouse.down();
+    await page.mouse.move(x - 60, y - 10, { steps: 4 });
+    await drawn(page);
+    const turn = await page.locator('.dial').evaluate((element) => Number.parseFloat((element as SVGElement).style.getPropertyValue('--turn')));
+    expect(turn).toBeGreaterThan(0);
+    expect(turn).toBeLessThan(40);
+    await page.mouse.up();
+  });
   test('after a week of toys, they can be skipped for good', async ({ page }) => {
     const { story, number } = claimAbout('weight');
     await remember(page, { ...atWork(story), earned: { met: true, taught: 3, daysDone: 8, seen: [], shifts: {}, bestOvertime: 0 } });
